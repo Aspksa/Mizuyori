@@ -3,7 +3,7 @@ import unittest
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from mizuyori import agents, audit, memory, memory_plus
+from mizuyori import audit, memory, memory_plus
 from mizuyori.database import База
 
 
@@ -12,7 +12,6 @@ class ТестПамятиПлюс(unittest.TestCase):
         self.папка = tempfile.TemporaryDirectory()
         self.база = База(Path(self.папка.name) / "t.db")
         self.база.подготовить()
-        agents.подключить(self.база)
         audit.подключить(self.база)
         self.н = {}
 

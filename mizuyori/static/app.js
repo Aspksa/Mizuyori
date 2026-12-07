@@ -275,11 +275,7 @@ const ЭКРАНЫ = {
 
 function текущийЭкран() {
   let имя = decodeURIComponent(location.hash.slice(1));
-  if (имя === "мозги") {            // «Мозги» переехали на главную слоем поверх круга агентов
-    имя = "главная";
-    history.replaceState(null, "", "#главная");
-    setTimeout(() => document.dispatchEvent(new CustomEvent("mizuyori:слой", { detail: "память" })), 0);
-  }
+  if (имя === "мозги") return "главная"; // старые закладки на граф памяти
   return имя in ЭКРАНЫ ? имя : "главная";
 }
 

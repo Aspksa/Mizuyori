@@ -61,7 +61,7 @@ class Диск(unittest.TestCase):
             archive.новая_версия(self.база, None, ф["id"], "договор.txt", "Договор №5. Неустойка 0,5%.".encode())
         назад = archive.вернуть_версию(self.база, None, ф["id"], ст[1]["id"])
         self.assertEqual(назад["версия"], 3)
-        self.assertIn("0,1%", archive.прочитать_для_агента(self.база, ф["id"]))
+        self.assertIn("0,1%", archive.текст_документа(self.база, ф["id"]))
 
     def test_резервная_копия(self):
         self._файл()
@@ -72,15 +72,13 @@ class Диск(unittest.TestCase):
             self.assertTrue(any(н.startswith("архив/") for н in з.namelist()))
         self.assertFalse(disk.нужна_копия())
 
-    def test_юрист_видит_договор_с_цитатой_а_бухгалтерия_акты(self):
-        self._файл()
-        блок, агент = archive.для_вопроса(self.база, "Что в договоре про неустойку?")
-        self.assertEqual(агент, "юрист")
-        self.assertIn("Выдержки", блок)
-        self.assertIn("Неустойка", блок)
-        self.assertEqual(archive.прочитать_для_агента(self.база, 1, "бухгалтер") != "", True)   # договор бухгалтеру тоже доступен
-        акт = archive.принять_файл(self.база, None, "акт.txt", "Акт выполненных работ №7".encode(), контрагент_id=self.к["id"])
-        self.assertEqual(archive.прочитать_для_агента(self.база, акт["id"], "юрист"), "")        # акт юристу не нужен
+    def test_поиск_по_индексу_и_корзина(self):
+        ф = self._файл()
+        self.assertIn("Неустойка", archive.текст_документа(self.база, ф["id"]))
+        self.assertEqual(archive.искать(self.база, "неустойка")[0]["id"], ф["id"])
+        archive.удалить_файл(self.база, ф["id"])
+        self.assertEqual(archive.текст_документа(self.база, ф["id"]), "")
+        self.assertFalse(archive.искать(self.база, "неустойка"))
 
     def test_проверка_находит_лишнее(self):
         ф = self._файл()
@@ -159,23 +157,3 @@ class КольцоПамяти(unittest.TestCase):
             д = memory_ring.граф(б)
             self.assertEqual({х["ключ"] for х in д["сущности"]}, {"е1", "е2"})
             self.assertEqual(len(д["отношения"]), 1)
-
-
-class ВторойМозг(unittest.TestCase):
-    def test_карта_и_рост(self):
-        from mizuyori import mind
-        with tempfile.TemporaryDirectory() as t:
-            б = База(Path(t) / "t.db"); б.подготовить()
-            б.запомнить("Любит зелёный чай", None, "другое", 3)
-            к = {х["ключ"]: х for х in mind.карта(б)["кластеры"]}
-            ключ = к["память"]["точки"][0][0]
-            self.assertEqual(k_ := к["память"]["точки"][0][1], 0)
-            р = mind.отметить(б, [ключ, ключ, "плохой ключ", "п1; DROP"], "память")
-            self.assertEqual(р["изучено"], 1)
-            self.assertEqual(mind.карта(б)["кластеры"][0]["точки"][0][1] if mind.карта(б)["кластеры"][0]["ключ"] == "память" else 1, 1)
-            д = mind.карта(б)
-            self.assertEqual(len(д["кластеры"][0]["точки"][0]), 3)       # ключ, прочитано, подпись
-            б.добавить_задачу("Отчёт по ГСМ", повтор="неделя")
-            self.assertEqual([х["вид"] for х in mind.карта(б)["рутины"]], ["повтор"])
-            self.assertEqual(mind.рост(8)["уровень"], 2)
-            self.assertEqual(mind.рост(0)["уровень"], 1)

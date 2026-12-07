@@ -18,11 +18,9 @@ import json
 import logging
 import math
 import re
-import threading
-import time
 from datetime import date, datetime
 
-from . import agents, ai, audit
+from . import ai, audit
 from .database import ключ_имени
 
 журнал = logging.getLogger("mizuyori.сон_памяти")
@@ -359,9 +357,8 @@ def обобщить(база, н: dict) -> int:
     факты = [ф for ф in база.память() if not защищён(ф)]
     if len(факты) < МИН_ФАКТОВ_ДЛЯ_ОБОБЩЕНИЯ or not ai.подключён(н):
         return 0
-    from . import learning
-    ответ = learning._спросить(agents.с_правилами(dict(н), "память"), _СИСТЕМА_ОБОБЩЕНИЯ,
-                               {"факты": [{"id": ф["id"], "факт": ф["факт"]} for ф in факты[:80]]})
+    ответ = ai._задание(_СИСТЕМА_ОБОБЩЕНИЯ,
+                        {"факты": [{"id": ф["id"], "факт": ф["факт"]} for ф in факты[:80]]}, н, 800)
     м = re.search(r"\{.*\}", ответ or "", re.S)
     try:
         данные = json.loads(м.group(0)) if м else {}
@@ -385,35 +382,5 @@ def сон(база, н: dict | None = None) -> dict:
             итог["обобщений"] = обобщить(база, н)
         except ai.ОшибкаИИ as е:
             журнал.warning("Обобщение не удалось: %s", е)
-    audit.записать("сон памяти выполнен", "", f"слито: {итог['слито']}, в архив: {итог['забыто']}, обобщений: {итог['обобщений']}", кто="память")
+    audit.записать("сон памяти выполнен", "", f"слито: {итог['слито']}, в архив: {итог['забыто']}, обобщений: {итог['обобщений']}")
     return итог
-
-
-def _пора() -> bool:
-    з = audit.список(1, "сон памяти выполнен")
-    когда = _дата(з[0]["создано"]) if з else None
-    return когда is None or (datetime.now() - когда).total_seconds() > ПАУЗА_СНА_ЧАСОВ * 3600
-
-
-_поток: threading.Thread | None = None
-
-
-def запустить(база, получить_ии) -> None:
-    """Сон раз в сутки, когда ИИ свободен; без ИИ — только слияние точных повторов и забывание."""
-    global _поток
-    if _поток and _поток.is_alive():
-        return
-
-    def цикл():
-        ai.установить_приоритет("фон")
-        time.sleep(240)
-        while True:
-            try:
-                if _пора():
-                    н = dict(получить_ии())
-                    сон(база, н if ai.подключён(н) else None)
-            except Exception:
-                журнал.exception("Сон памяти")
-            time.sleep(3600)
-    _поток = threading.Thread(target=цикл, name="mizuyori-сон-памяти", daemon=True)
-    _поток.start()

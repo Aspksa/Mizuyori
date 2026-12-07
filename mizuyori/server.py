@@ -4,11 +4,10 @@ import json
 import logging
 import platform
 import re
-import threading
-import time
 from datetime import date
 from html import escape
 from pathlib import Path
+from urllib.parse import quote
 
 from fastapi import FastAPI, Query, Request
 from fastapi.exceptions import RequestValidationError
@@ -18,9 +17,8 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from . import paths
-from . import (__version__, mind, memory_ring, agent_profiles, cabinets, chat_delegate, curation, decisions, evals, agents, ai, archive, audit, disk, browser_fetch, documents, evolve, housekeeping, graph_tools, knowledge, learning, mcp_client, memory, memory_plus, missions, printing, putevoy,
-               search_eval, senses, smeta, soul, tools, usage, work, work_agents)
+from . import (__version__, ai, archive, audit, disk, documents, graph_tools, knowledge,
+               memory, memory_plus, memory_ring, printing, putevoy, smeta, work)
 from .config import (ВИД_ПО_УМОЛЧАНИЮ, ВНЕШНИЙ_ВИД, ИИ_ПО_УМОЛЧАНИЮ, МОЗГИ_ПО_УМОЛЧАНИЮ,
                      НеверныйВнешнийВид, атрибуты_html, проверить_внешний_вид, проверить_ии,
                      проверить_мозги, сохранить_настройки)
@@ -106,15 +104,6 @@ def _непустой(текст: str | None, что: str) -> str:
 def создать_приложение(настройки: dict, база: База, порт: int) -> FastAPI:
     app = FastAPI(title=настройки["имя"], version=__version__,
                   docs_url=None, redoc_url=None, openapi_url=None)
-
-    последняя_активность = [time.monotonic()]
-
-    @app.middleware("http")
-    async def отметить_активность(request: Request, вызвать_дальше):
-        # Чтение страниц и фоновые опросы не мешают Душе развиваться.
-        if request.method in ("POST", "PUT", "PATCH", "DELETE"):
-            последняя_активность[0] = time.monotonic()
-        return await вызвать_дальше(request)
 
     # ---- Ошибки отдаются на русском ---------------------------------------
 
@@ -209,9 +198,26 @@ def создать_приложение(настройки: dict, база: Ба
 
     @app.get("/api/chat/last")
     def последнее_сообщение():
-        """Номер последнего сообщения: окно чата сверяет его, чтобы подтянуть итоги поручений, пришедшие без вопроса."""
+        """Номер последнего сообщения для синхронизации открытых вкладок."""
         сообщения_ = база.сообщения(1)
         return {"id": сообщения_[-1]["id"] if сообщения_ else 0}
+
+    def _явное_подтверждение_сметы(номер: int) -> str:
+        смета = smeta.по_номеру(база, номер)
+        if not смета or not smeta.подтвердить(база, номер):
+            return f"Смета №{номер} не найдена или больше не ждёт подтверждения."
+        результат = smeta.записать_ремонт(база, смета)
+        итог = documents.собрать(база, смета, настройки["документы"]["договор_от_рублей"])
+        строки = [f"Смета №{номер} подтверждена.",
+                  "Ремонт записан в историю машины." if результат else "Машина не найдена, запись о ремонте не добавлена."]
+        строки += [f"- [{д['название']}](/api/work/files/document/{quote(д['файл'])})" for д in итог["документы"]]
+        строки += [f"⚠ {е}" for е in итог["предупреждения"]]
+        try:
+            строки.extend(archive.принять_документы_сметы(база, смета, итог))
+        except Exception:
+            журнал.exception("Ошибка сохранения сметы в архив")
+            строки.append("Черновики созданы, но не удалось положить их в архив.")
+        return "\n\n".join(строки)
 
     @app.post("/api/chat")
     def написать(сообщение: Текст):
@@ -226,6 +232,15 @@ def создать_приложение(настройки: dict, база: Ба
 
         def поток():
             yield строка({"вопрос": вопрос})
+            подтверждение = re.fullmatch(r"подтверждаю\s+смету\s+([0-9]{1,12})[.!]?", текст, re.IGNORECASE)
+            if подтверждение:
+                try:
+                    ответ = _явное_подтверждение_сметы(int(подтверждение.group(1)))
+                    yield строка({"ответ": база.добавить_сообщение("ии", ответ)})
+                except Exception:
+                    журнал.exception("Ошибка подтверждения сметы")
+                    yield строка({"ошибка": "Не удалось полностью обработать смету. Проверьте историю ремонта и архив."})
+                return
             if not ai.подключён(н):
                 yield строка({"ответ": база.добавить_сообщение("ии", ai.ЗАГЛУШКА)})
                 return
@@ -238,37 +253,10 @@ def создать_приложение(настройки: dict, база: Ба
             except Exception:
                 журнал.exception("Не удалось собрать память для ответа")
                 контекст = {}
-            агент_работы = сообщение_печати = ""
-            learning.чат_идёт()
             try:
-                learning.проверить_поправку(текст)      # «нет, не так» — агент учится на поправке
-                if decisions.поправка(текст, learning._ПОПРАВКА):      # и последний ответ в журнале помечается исправленным
-                    curation.проверить_качество()                       # слишком много исправлений — куратор снимает свежий приём
-            except Exception:
-                журнал.exception("Поправка агенту не записалась")
-            try:
-                р = work_agents.для_чата(база, н, текст)
-                if р:
-                    контекст["работа"] = р["текст"]
-                    if р.get("правила"):
-                        контекст["правила"] = f"{контекст.get('правила') or ''}\n{р['правила']}".strip()
-                    агент_работы = р.get("агент") or ""
-                    сообщение_печати = р.get("сообщение") or ""
-            except Exception:
-                журнал.exception("Агенты Работы не смогли подключиться к чату")
-            контекст["правила"] = f"{контекст.get('правила') or ''}\n{decisions.ЗАЩИТА_ОТ_ВЫДУМОК}".strip()
-            try:
-                with agents.работа("чат", "ответил в чате", f"вы написали: «{' '.join(текст.split())[:60]}»") as запись:
-                    for кусок in ai.ответ_потоком(история, н, настройки["имя"], контекст):
-                        собрано.append(кусок)
-                        yield строка({"кусок": кусок})
-                    м, о = ai.отделить_мысль(ai.убрать_размышления("".join(собрано)))
-                    запись["результат"] = f"ответ {len(о)} знаков" + (" · с мыслью" if м else "")
-                    запись["польза"] = 1
-                if агент_работы:
-                    with agents.работа(агент_работы, "ответил в чате", f"вы обратились: «{' '.join(текст.split())[:60]}»") as з:
-                        з["результат"] = "ответ в чате"
-                        з["польза"] = 1
+                for кусок in ai.ответ_потоком(история, н, настройки["имя"], контекст):
+                    собрано.append(кусок)
+                    yield строка({"кусок": кусок})
             except ai.ОшибкаИИ as ошибка:
                 журнал.warning("ИИ не ответил: %s", ошибка)
                 yield строка({"ошибка": str(ошибка)})
@@ -278,47 +266,28 @@ def создать_приложение(настройки: dict, база: Ба
                 yield строка({"ошибка": "Непредвиденная ошибка ИИ. Подробности в logs/mizuyori.log."})
                 return
             мысль, ответ = ai.отделить_мысль(ai.убрать_размышления("".join(собрано)))
-            if агент_работы:
-                learning.запомнить_обмен(агент_работы, текст, ответ)
-            if сообщение_печати:      # итог печати — от системы, а не со слов ИИ
-                ответ = f"{ответ}\n\n{сообщение_печати}".strip()
-            elif chat_delegate.ложное_обещание(ответ):
-                ответ += chat_delegate.ПРИМЕЧАНИЕ_БЕЗ_ДЕЛА      # «передала» без реального запуска — честно предупреждаем
-            decisions.записать("ответ", текст, [агент_работы or "чат"], [к for к, з in контекст.items() if з and к != "правила"], ответ)
             yield строка({"ответ": база.добавить_сообщение("ии", ответ or "…", мысль)})
-            # Память и сводка — в фоне, чтобы не задерживать ответ
-            threading.Thread(target=lambda *а: (ai.установить_приоритет("поручение"), memory.после_ответа(*а)),
-                             args=(база, н, текст, ответ, вопрос["id"]),
-                             daemon=True).start()
 
         return StreamingResponse(поток(), media_type="application/x-ndjson",
                                  headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
 
     @app.post("/api/chat/attach")
     async def вложение(request: Request, name: str = Query("файл", max_length=200)):
-        """Файл в чат (сырые байты в теле): смета на ремонт → разбор → сообщение агента с проверкой."""
+        """Файл в чат (сырые байты в теле): смета на ремонт → разбор по запросу."""
         данные = await request.body()
         if not данные:
             raise StarletteHTTPException(400, "Файл пустой.")
         н = dict(_ии())
         мой = база.добавить_сообщение("пользователь", f"📎 {name}")
-        learning.чат_идёт()
         try:
             инфо = await run_in_threadpool(archive.опознать, база, н, name, данные)
             if инфо["вид"] not in ("Смета", "Коммерческое предложение", "Прочее"):
-                with agents.работа("архивариус", "рассмотрел вложение", f"файл «{name}»") as з:
-                    ф = await run_in_threadpool(archive.принять_файл, база, н, name, данные)
-                    з["результат"] = f"{инфо['вид']}: {ф.get('путь') or name}"
-                    з["польза"] = 2
+                ф = await run_in_threadpool(archive.принять_файл, база, н, name, данные)
                 return {"вы": мой, "ответ": база.добавить_сообщение(
-                    "ии", f"👁 Это «{инфо['вид'].lower()}» — Архивариус положил в архив: {ф.get('путь') or name}")}
+                    "ии", f"📎 Файл сохранён: {ф.get('путь') or name}")}
             if not ai.подключён(н):
                 raise smeta.СметаНеЧитается("Чтобы разобрать смету, нужен подключённый ИИ (настройки проекта → ИИ).")
-            from .smeta import принять
-            with agents.работа("инженер", "разобрал смету", f"файл «{name}»") as з:
-                с = await run_in_threadpool(принять, база, н, name, данные)
-                з["результат"] = f"позиций: {len(с['позиции'])}, замечаний: {len(с['замечания'])}"
-                з["польза"] = 3
+            с = await run_in_threadpool(smeta.принять, база, н, name, данные)
             текст = smeta.описание(с)
         except smeta.СметаНеЧитается as ошибка:
             текст = f"📎 {ошибка}"
@@ -780,349 +749,10 @@ def создать_приложение(настройки: dict, база: Ба
     # ---- Работа: сотрудники, автомобили, ГСМ, табель, записки, договоры ---------
     work.подключить(app, база)
 
-    # ---- Агенты: кто сейчас работает, сколько раз сегодня ----------------------
-    agents.подключить(база)
-    work_agents.зарегистрировать()
-    missions.подключить(база)
+    # ---- Функции без фоновой обработки ----------------------------------------
     audit.подключить(база)
-    usage.подключить(база)
-    tools.подключить(lambda: база.прочитать("инструменты", {}), lambda з: база.записать("инструменты", з))
-    mcp_client.подключить(lambda: база.прочитать("mcp", {}), lambda з: база.записать("mcp", з))
-    mcp_client.запустить_включённые()
-    browser_fetch.настроить(настройки["агенты"].get("браузер_для_поиска", ""))
-    senses.настроить_регион(настройки["агенты"])
-    housekeeping.запустить(база, lambda: int(настройки["агенты"].get("хранить_дней", 180)), paths.ПАПКА_ЛОГОВ)
-    missions.заполнить_готовые()
-    agent_profiles.заполнить()
-    chat_delegate.подключить(база)
-    decisions.подключить(база)
-    curation.подключить(база)
-    chat_delegate.НАСТРОЙКИ = настройки["агенты"]
+    knowledge.подключить(база)
     printing.НАСТРОЙКИ = настройки["печать"]
-    learning.НАСТРОЙКИ = настройки["агенты"]
-    documents.НАСТРОЙКИ = настройки["агенты"]
-
-    @app.get("/api/agents-learning")
-    def учёба_агентов():
-        return learning.состояние()
-
-    @app.get("/api/agents-learning/review")
-    def ревизия_учёбы():
-        return {"приёмы": learning.ревизия()}
-
-    @app.post("/api/agents/notes/{note_id}/keep")
-    def оставить_приём(note_id: int):
-        if not agents.оставить_навсегда(note_id):
-            raise StarletteHTTPException(404, "Такого приёма нет.")
-        return {"оставлено": note_id}
-
-    class ВидЗаметки(BaseModel):
-        вид: str
-
-    @app.put("/api/agents/notes/{note_id}")
-    def вид_заметки(note_id: int, з: ВидЗаметки):
-        if not agents.изменить_вид(note_id, з.вид):
-            raise StarletteHTTPException(404, "Записи нет или она уже такого вида.")
-        return {"изменено": note_id, "вид": з.вид}
-
-    class КомуЗнание(BaseModel):
-        кому: str
-
-    @app.post("/api/agents/notes/{note_id}/share")
-    def передать_знание(note_id: int, з: КомуЗнание):
-        итог = agents.передать_знание(note_id, _агент(з.кому))
-        if not итог:
-            raise StarletteHTTPException(404, "Записи нет, или её нельзя передать этому агенту.")
-        return итог
-
-    class УчёбаПереключатель(BaseModel):
-        включено: bool | None = None
-        запросов_в_час: int | None = Field(None, ge=1, le=200)
-
-    @app.put("/api/agents-learning")
-    def настроить_учёбу(з: УчёбаПереключатель):
-        if з.включено is not None:
-            настройки["агенты"]["учиться_в_фоне"] = з.включено
-        if з.запросов_в_час is not None:
-            настройки["агенты"]["запросов_в_час"] = з.запросов_в_час
-        сохранить_настройки(ФАЙЛ_НАСТРОЕК, настройки)
-        return learning.состояние()
-
-    @app.get("/api/cabinets")
-    def кабинеты_агентов():
-        return {"кабинеты": cabinets.структура()}
-
-    @app.get("/api/agents")
-    def агенты(days: int = Query(7, ge=7, le=90)):
-        итог = agents.сводка(days)
-        качество = decisions.качество()
-        for а in итог.get("агенты", []):
-            а["качество"] = качество.get(а["ключ"])
-        return итог
-
-    class РешениеПоЗнанию(BaseModel):
-        принять: bool
-
-    @app.get("/api/knowledge-pool")
-    def пул_знаний(cabinet: str = Query("", max_length=40), status: str = Query("", max_length=20)):
-        return {"пул": curation.пул(cabinet, status)}
-
-    @app.post("/api/knowledge-pool/{item_id}/decide")
-    def решить_по_знанию(item_id: int, з: РешениеПоЗнанию):
-        if not curation.решить(item_id, з.принять):
-            raise StarletteHTTPException(404, "Такого предложения нет или по нему уже решено.")
-        return {"решено": item_id, "принято": з.принять}
-
-    @app.post("/api/curator/run")
-    def запустить_куратора():
-        н = dict(_ии())
-        return curation.недельная_чистка(н if ai.подключён(н) else None)
-
-    class СвоиВопросы(BaseModel):
-        вопросы: list[dict] = Field(default_factory=list, max_length=60)
-
-    @app.get("/api/evals")
-    def эталоны():
-        return evals.состояние()
-
-    @app.post("/api/evals/run")
-    def запустить_эталоны():
-        н = dict(_ии())
-        if not ai.подключён(н):
-            raise StarletteHTTPException(400, "ИИ не подключён: добавьте ключ в настройках ИИ.")
-        if not evals.запустить_в_фоне(н):
-            raise StarletteHTTPException(409, "Проверка уже идёт.")
-        return evals.состояние()
-
-    @app.put("/api/evals/questions")
-    def свои_эталоны(з: СвоиВопросы):
-        return {"принято": evals.задать_свои(з.вопросы)}
-
-    @app.get("/api/decisions")
-    def журнал_решений(n: int = Query(50, ge=1, le=300)):
-        return {"решения": decisions.журнал_записей(n), "качество": decisions.качество()}
-
-    def _агент(ключ: str) -> str:
-        if ключ not in agents.ИМЕНА:
-            raise StarletteHTTPException(404, "Такого агента нет.")
-        return ключ
-
-    @app.get("/api/agents/knowledge")
-    def знания_агентов(q: str = Query("", max_length=100), limit: int = Query(200, ge=1, le=500)):
-        return {"знания": agents.все_знания(q, limit)}
-
-    @app.get("/api/agents/knowledge/audit")
-    def проверка_знаний():
-        return agents.проверить_знания()
-
-    @app.get("/api/agents/exchange")
-    def обмен_агентов(limit: int = Query(60, ge=1, le=200)):
-        return agents.обмен(limit)
-
-    @app.get("/api/agents/board")
-    def доска_агентов():
-        return {"записки": agents.доска(), "имена": agents.ИМЕНА}
-
-    class Записка(BaseModel):
-        кому: str
-        текст: str = Field(max_length=300)
-
-    @app.post("/api/agents/board", status_code=201)
-    def написать_агенту(записка: Записка):
-        кому = записка.кому if записка.кому == "все" else _агент(записка.кому)
-        return agents.написать("вы", кому, _непустой(записка.текст, "Записка"))
-
-    @app.delete("/api/agents/board")
-    def очистить_доску():
-        agents.очистить_доску()
-        return {"очищено": True}
-
-    @app.get("/api/agents/{agent}")
-    def агент(agent: str, q: str = "", limit: int = Query(50, ge=1, le=500)):
-        ключ = _агент(agent)
-        сводка = next(а for а in agents.сводка()["агенты"] if а["ключ"] == ключ)
-        return {**сводка, "история": agents.история(ключ, q, limit), "заметки": agents.заметки(ключ),
-                "записки": agents.доска(ключ, 40), "имена": agents.ИМЕНА,
-                "уроки_недели": agents.выучено(ключ, 7), "профиль": agents.профиль(ключ),
-                "подсказка": agents.правила(ключ), "факты": knowledge.факты(ключ), "правки": knowledge.последние_правки(ключ, 8),
-                "навыки": agents.навыки(ключ), "версии": agents.версии(ключ),
-                "качество": evolve.качество(ключ), "предложения": (evolve.проверить_откаты(ключ), evolve.предложения(ключ, 10))[1]}
-
-    class ПрофильАгента(BaseModel):
-        роль: str = Field("", max_length=agents.ПРЕДЕЛ_ПОЛЯ)
-        цель: str = Field("", max_length=agents.ПРЕДЕЛ_ПОЛЯ)
-        предыстория: str = Field("", max_length=agents.ПРЕДЕЛ_ПОЛЯ)
-        указания: str = Field("", max_length=agents.ПРЕДЕЛ_ПОЛЯ)
-
-    @app.put("/api/agents/{agent}/profile")
-    def профиль_агента(agent: str, п: ПрофильАгента):
-        ключ = _агент(agent)
-        итог = {"профиль": agents.сохранить_профиль(ключ, п.model_dump()), "подсказка": agents.правила(ключ)}
-        audit.записать("профиль агента изменён", agents.ИМЕНА[ключ], "; ".join(f"{к}: {з[:40]}" for к, з in итог["профиль"].items() if з))
-        return {**итог, "версии": agents.версии(ключ)}
-
-    class НавыкАгента(BaseModel):
-        название: str = Field("", max_length=80)
-        когда: str = Field("", max_length=200)
-        текст: str = Field("", max_length=agents.ПРЕДЕЛ_НАВЫКА)
-        включён: bool = True
-
-    @app.post("/api/agents/{agent}/skills", status_code=201)
-    def новый_навык(agent: str, н: НавыкАгента):
-        ключ = _агент(agent)
-        try:
-            итог = agents.добавить_навык(ключ, н.название, н.когда, н.текст)
-        except ValueError as е:
-            raise StarletteHTTPException(400, str(е)) from None
-        audit.записать("навык добавлен", f"{agents.ИМЕНА[ключ]}: {итог['название']}", итог["когда"])
-        return итог
-
-    @app.put("/api/agents/skills/{skill_id}")
-    def изменить_навык(skill_id: int, н: НавыкАгента):
-        итог = agents.изменить_навык(skill_id, н.model_dump())
-        if not итог:
-            raise StarletteHTTPException(404, "Такого навыка нет.")
-        audit.записать("навык изменён", f"{agents.ИМЕНА.get(итог['агент'], итог['агент'])}: {итог['название']}",
-                       "включён" if итог["включён"] else "выключен")
-        return итог
-
-    @app.delete("/api/agents/skills/{skill_id}")
-    def удалить_навык(skill_id: int):
-        if not agents.удалить_навык(skill_id):
-            raise StarletteHTTPException(404, "Такого навыка нет.")
-        audit.записать("навык удалён", f"№{skill_id}")
-        return {"удалено": skill_id}
-
-    @app.post("/api/agents/versions/{version_id}/rollback")
-    def откатить_агента(version_id: int):
-        итог = agents.откатить(version_id)
-        if not итог:
-            raise StarletteHTTPException(404, "Такой версии нет.")
-        audit.записать("откат агента", agents.ИМЕНА.get(итог["агент"], итог["агент"]), f"к версии {итог['к_версии']}")
-        return {**итог, "версии": agents.версии(итог["агент"])}
-
-    @app.get("/api/agents/{agent}/quality")
-    def качество_агента(agent: str):
-        return evolve.качество(_агент(agent))
-
-    @app.post("/api/agents/{agent}/improve")
-    def улучшить_агента(agent: str):
-        ключ = _агент(agent)
-        try:
-            return evolve.разобрать_неудачи(ключ, _ии())
-        except Exception as е:
-            raise StarletteHTTPException(502, f"Не удалось разобрать: {е}") from None
-
-    @app.post("/api/agents/proposals/{proposal_id}/accept")
-    def принять_улучшение(proposal_id: int):
-        итог = evolve.принять_предложение(proposal_id)
-        if not итог:
-            raise StarletteHTTPException(404, "Предложение уже решено или не найдено.")
-        return {"предложение": итог, "версии": agents.версии(итог["агент"])}
-
-    @app.post("/api/agents/proposals/{proposal_id}/rollback")
-    def откатить_улучшение(proposal_id: int):
-        итог = evolve.откатить_улучшение(proposal_id)
-        if not итог:
-            raise StarletteHTTPException(404, "Откат не предлагался или уже решён.")
-        return {**итог, "версии": agents.версии(итог["агент"])}
-
-    @app.post("/api/agents/proposals/{proposal_id}/keep")
-    def оставить_улучшение(proposal_id: int):
-        итог = evolve.оставить_улучшение(proposal_id)
-        if not итог:
-            raise StarletteHTTPException(404, "Откат не предлагался или уже решён.")
-        return {"предложение": итог}
-
-    @app.post("/api/agents/proposals/{proposal_id}/reject")
-    def отклонить_улучшение(proposal_id: int):
-        итог = evolve.отклонить_предложение(proposal_id)
-        if not итог:
-            raise StarletteHTTPException(404, "Предложение уже решено или не найдено.")
-        return {"предложение": итог}
-
-    @app.get("/api/tools")
-    def инструменты():
-        return {"инструменты": tools.список(), "настройки": tools.настройки(), "наборы": sorted(tools.наборы())}
-
-    class НастройкиИнструментов(BaseModel):
-        только_чтение: bool | None = None
-        выключены: list[str] | None = None
-        агенты: dict[str, list[str]] | None = None
-
-    @app.put("/api/tools/settings")
-    def настроить_инструменты(н: НастройкиИнструментов):
-        новые = {к: з for к, з in н.model_dump().items() if з is not None}
-        итог = tools.сохранить_настройки(новые)
-        audit.записать("настройки инструментов изменены", "только чтение" if итог["только_чтение"] else "обычный режим",
-                       f"выключены наборы: {', '.join(итог['выключены']) or 'нет'}")
-        return {"настройки": итог}
-
-    @app.get("/api/mcp")
-    def mcp_каталог():
-        return {"серверы": mcp_client.каталог()}
-
-    class ВключитьMCP(BaseModel):
-        включён: bool
-
-    @app.put("/api/mcp/{key}")
-    def mcp_включить(key: str, п: ВключитьMCP):
-        if key not in mcp_client.КАТАЛОГ:
-            raise StarletteHTTPException(404, "Такого сервера нет в каталоге.")
-        try:
-            итог = mcp_client.включить(key, п.включён)
-        except Exception as е:
-            raise StarletteHTTPException(502, f"Не удалось запустить: {е}") from None
-        audit.записать("MCP-сервер включён" if п.включён else "MCP-сервер выключен", mcp_client.КАТАЛОГ[key]["имя"])
-        return итог
-
-    @app.get("/api/usage")
-    def расход_токенов(days: int = Query(14, ge=1, le=90)):
-        return usage.отчёт(days)
-
-    @app.get("/api/search-eval")
-    def история_проверки_поиска():
-        return {"прогоны": search_eval.история(12), "запросов": len(search_eval.НАБОР)}
-
-    @app.post("/api/search-eval/run")
-    def проверить_поиск():
-        итог = search_eval.прогнать()
-        audit.записать("проверка поиска", итог["вердикт"], f"{итог['балл']:.0%}, ошибок {итог['ошибок']}")
-        return итог
-
-    @app.get("/api/audit")
-    def журнал_аудита(q: str = "", limit: int = Query(100, ge=1, le=500)):
-        return {"записи": audit.список(limit, q)}
-
-    class ЗаметкаАгента(BaseModel):
-        вид: str
-        текст: str = Field(max_length=300)
-
-    @app.post("/api/agents/{agent}/notes", status_code=201)
-    def заметка_агенту(agent: str, заметка: ЗаметкаАгента):
-        ключ = _агент(agent)
-        if заметка.вид not in ("правило", "приём"):
-            raise StarletteHTTPException(400, "Можно добавить правило или приём.")
-        итог = agents.добавить_заметку(ключ, заметка.вид, _непустой(заметка.текст, "Заметка"))
-        audit.записать(f"{заметка.вид} добавлено", agents.ИМЕНА[ключ], заметка.текст)
-        return итог
-
-    class ФактАгента(BaseModel):
-        текст: str = Field(max_length=300)
-
-    @app.post("/api/agents/{agent}/facts", status_code=201)
-    def факт_агенту(agent: str, факт: ФактАгента):
-        ключ = _агент(agent)
-        итог = knowledge.добавить_факт(ключ, _непустой(факт.текст, "Факт"))
-        if not итог["уже_есть"]:
-            audit.записать("факт добавлен", agents.ИМЕНА[ключ], факт.текст)
-        return итог
-
-    @app.delete("/api/agents/facts/{fact_id}")
-    def удалить_факт_агента(fact_id: int):
-        if not knowledge.удалить_факт(fact_id):
-            raise StarletteHTTPException(404, "Такого факта нет.")
-        return {"удалено": fact_id}
 
     class ЗаписьСправочника(BaseModel):
         вид: str = Field("другое", max_length=20)
@@ -1157,184 +787,17 @@ def создать_приложение(настройки: dict, база: Ба
             raise StarletteHTTPException(404, "Такой записи нет.")
         return {"удалено": entry_id}
 
-    @app.delete("/api/agents/notes/{note_id}")
-    def удалить_заметку_агента(note_id: int):
-        if not agents.удалить_заметку(note_id):
-            raise StarletteHTTPException(404, "Такой заметки нет.")
-        audit.записать("заметка агента удалена", f"№{note_id}")
-        return {"удалено": note_id}
-
-    # ---- Поручения: шаги, проверка, подтверждение, шаблоны, руководитель -------------------------
-
-    def _поручение(действие):
-        try:
-            return действие()
-        except missions.ОшибкаПоручения as е:
-            raise StarletteHTTPException(400, str(е)) from None
-
-    class ШагПоручения(BaseModel):
-        агент: str
-        описание: str = Field(max_length=2000)
-        ожидание: str = Field("", max_length=600)
-        инструмент: str = ""
-        проверяющий: str = ""
-        подтверждать: bool = False
-
-    class НовоеПоручение(BaseModel):
-        название: str = Field(max_length=120)
-        шаги: list[ШагПоручения]
-        параметры: dict[str, str] = {}
-        режим: str = "по порядку"
-        запустить: bool = True
-
-    class ЦельПоручения(BaseModel):
-        цель: str = Field(max_length=500)
-        запустить: bool = True
-
-    class НовыйШаблон(BaseModel):
-        название: str = Field(max_length=120)
-        шаги: list[ШагПоручения]
-        режим: str = "по порядку"
-
-    @app.get("/api/missions")
-    def поручения():
-        исполнители = [{"ключ": к, "имя": и} for к, и in agents.ИМЕНА.items() if к != "смысл"]
-        return {"поручения": missions.список(), "шаблоны": missions.шаблоны(), "инструменты": tools.список(),
-                "агенты": исполнители, "ии": ai.подключён(_ии())}
-
-    @app.post("/api/missions", status_code=201)
-    def новое_поручение(п: НовоеПоручение):
-        def сделать():
-            м = missions.создать(п.название, [ш.model_dump() for ш in п.шаги], п.параметры, п.режим)
-            return missions.запустить(м["id"], dict(_ии())) if п.запустить else м
-        return _поручение(сделать)
-
-    @app.post("/api/missions/plan", status_code=201)
-    def спланировать_поручение(ц: ЦельПоручения):
-        def сделать():
-            м = missions.спланировать(ц.цель, dict(_ии()))
-            return missions.запустить(м["id"], dict(_ии())) if ц.запустить else м
-        return _поручение(сделать)
-
-    @app.post("/api/missions/templates", status_code=201)
-    def новый_шаблон(ш: НовыйШаблон):
-        итог = _поручение(lambda: missions.сохранить_шаблон(ш.название, [х.model_dump() for х in ш.шаги], ш.режим))
-        audit.записать("шаблон поручения сохранён", ш.название)
-        return итог
-
-    @app.delete("/api/missions/templates/{template_id}")
-    def удалить_шаблон(template_id: int):
-        if not missions.удалить_шаблон(template_id):
-            raise StarletteHTTPException(404, "Такого шаблона нет.")
-        audit.записать("шаблон поручения удалён", f"№{template_id}")
-        return {"удалено": template_id}
-
-    @app.get("/api/missions/{mission_id}")
-    def одно_поручение(mission_id: int):
-        м = missions.получить(mission_id)
-        if not м:
-            raise StarletteHTTPException(404, "Такого поручения нет.")
-        return м
-
-    @app.post("/api/missions/{mission_id}/run")
-    def запустить_поручение(mission_id: int):
-        return _поручение(lambda: missions.запустить(mission_id, dict(_ии())))
-
-    @app.post("/api/missions/{mission_id}/confirm")
-    def подтвердить_поручение(mission_id: int, отпечаток: str = Query("", max_length=40)):
-        return _поручение(lambda: missions.подтвердить(mission_id, dict(_ии()), отпечаток))
-
-    class ПравкаРезультата(BaseModel):
-        текст: str = Field(max_length=6000)
-
-    @app.put("/api/missions/{mission_id}/steps/{step}/result")
-    def исправить_результат_шага(mission_id: int, step: int, п: ПравкаРезультата):
-        return _поручение(lambda: missions.исправить_результат(mission_id, step, п.текст))
-
-    @app.post("/api/missions/{mission_id}/reject")
-    def отклонить_поручение(mission_id: int):
-        return _поручение(lambda: missions.отклонить(mission_id))
-
-    @app.delete("/api/missions/{mission_id}")
-    def удалить_поручение(mission_id: int):
-        if not _поручение(lambda: missions.удалить(mission_id)):
-            raise StarletteHTTPException(404, "Такого поручения нет.")
-        return {"удалено": mission_id}
-
-    # ---- Агенты «Работы»: замечания, обход, служебные записки -----------------------------
-
-    @app.get("/api/work-agents")
-    def агенты_работы():
-        свод = {а["ключ"]: а for а in agents.сводка()["агенты"]}
-        итог = []
-        for а in work_agents.РАБОЧИЕ_АГЕНТЫ:
-            try:
-                з = work_agents.замечания(база, а["ключ"])
-            except Exception:
-                журнал.exception("Агент %s не смог посмотреть данные", а["ключ"])
-                з = []
-            итог.append({**свод[а["ключ"]], "замечания": sorted(з, key=lambda н: -н["важно"])})
-        return {"агенты": итог, "ии_подключён": ai.подключён(_ии())}
-
-    _сегодня_кэш: dict = {"время": 0.0, "замечания": []}
-
-    @app.get("/api/today")
-    def сегодня():
-        """Главный экран: что ждёт вашего решения и что агенты заметили в данных. Замечания считаются раз в 30 секунд."""
-        if time.time() - _сегодня_кэш["время"] > 30:
-            замечания_ = []
-            for ключ in work_agents.КЛЮЧИ:
-                try:
-                    for н in work_agents.замечания(база, ключ):
-                        if н["важно"] >= 1:
-                            замечания_.append({"агент": ключ, "имя": agents.ИМЕНА.get(ключ, ключ), "текст": н["текст"], "важно": н["важно"]})
-                except Exception:
-                    журнал.exception("Агент %s не смог посмотреть данные для главного экрана", ключ)
-            замечания_.sort(key=lambda н: -н["важно"])
-            _сегодня_кэш.update(время=time.time(), замечания=замечания_)
-        ждёт = []
-        for м in missions.список(50):
-            if м["статус"] == "ждёт вас":
-                ждёт.append({"вид": "поручение", "текст": м["название"]})
-        try:
-            для_памяти = len(memory_plus.предложения(база))
-        except Exception:
-            для_памяти = 0
-        if для_памяти:
-            ждёт.append({"вид": "память", "текст": f"Предложений по памяти: {для_памяти}"})
-        for п in evolve.предложения(None, 60):
-            if п["статус"] == "ждёт":
-                ждёт.append({"вид": "агент", "агент": п["агент"], "текст": f"{agents.ИМЕНА.get(п['агент'], п['агент'])}: {п['название'] or п['текст'][:60]}"})
-        замечания_ = _сегодня_кэш["замечания"]
-        return {"ждёт": ждёт[:12], "замечания": замечания_[:40],
-                "срочных": sum(1 for н in замечания_ if н["важно"] >= 2), "внимание": sum(1 for н in замечания_ if н["важно"] == 1)}
-
-    @app.post("/api/work-agents/{agent}/run")
-    def обойти_агента(agent: str):
-        if agent not in work_agents.КЛЮЧИ:
-            raise StarletteHTTPException(404, "Такого агента нет.")
-        нашёл = work_agents.обойти(база, agent)
-        try:
-            учёба = work_agents.научиться(база, agent, agents.с_правилами(dict(_ии()), agent))
-        except Exception:
-            журнал.exception("Агент %s не смог научиться (ИИ недоступен?)", agent)
-            учёба = ""
-        return {"замечаний": len([н for н in нашёл if н["важно"] >= 1]), "новый_приём": учёба}
-
-    class ЗаписокЗапрос(BaseModel):
-        тема: str = Field(max_length=200)
-        пояснение: str = Field("", max_length=1500)
-        кому: str = Field("", max_length=200)
-        от_кого: str = Field("", max_length=200)
-
-    @app.get("/api/work-agents/putevoy/{name}")
+    # ---- Сохранённые документы и ручная печать -------------------------------
+    @app.get("/api/work-agents/putevoy/{name}", include_in_schema=False)  # старые ссылки в истории
+    @app.get("/api/work/files/waybill/{name}")
     def готовый_путевой(name: str):
         файл = putevoy.ПАПКА_ГОТОВЫХ / Path(name).name
         if not файл.is_file():
             raise StarletteHTTPException(404, "Такого файла нет.")
         return FileResponse(файл, filename=файл.name)
 
-    @app.get("/api/work-agents/doc/{name}")
+    @app.get("/api/work-agents/doc/{name}", include_in_schema=False)  # старые ссылки в истории
+    @app.get("/api/work/files/document/{name}")
     def готовый_документ(name: str):
         файл = documents.ПАПКА_ДОКУМЕНТОВ / Path(name).name
         if not файл.is_file():
@@ -1344,15 +807,15 @@ def создать_приложение(настройки: dict, база: Ба
     class ПечатьЗапрос(BaseModel):
         запрос: str = Field(max_length=200)
 
-    @app.post("/api/work-agents/print")
+    @app.post("/api/work/files/print")
     def печать_путевого(з: ПечатьЗапрос):
-        """Найти путевой лист по фамилии/машине и отправить на принтер (то же, что просьба в чате)."""
+        """Найти путевой лист по фамилии/машине и отправить на принтер (по явному запросу)."""
         найдено = printing.найти(_непустой(з.запрос, "Запрос"))
         if not найдено:
             raise StarletteHTTPException(404, "Подходящих путевых листов не нашлось.")
         if len(найдено) > 1:
             raise StarletteHTTPException(409, "Подходит несколько: " + "; ".join(printing.подпись(п) for п in найдено[:12]))
-        printing.отправить_в_фоне(найдено, при_ошибке=work_agents._ошибка_печати)
+        printing.отправить_в_фоне(найдено)
         return {"файл": printing.подпись(найдено[0])}
 
     # ---- Архив: контрагенты → договоры → документы ------------------------------------------
@@ -1437,22 +900,15 @@ def создать_приложение(настройки: dict, база: Ба
         данные = await request.body()
         н = dict(_ии())
         if name.lower().endswith(".zip") and not kontragent and not dogovor:
-            with agents.работа("архивариус", "разбираю архив с документами", f"«{name}»") as з:
-                список = await run_in_threadpool(lambda: _архив(lambda: archive.принять_архив(база, н, name, данные)))
-                принято = sum(1 for х in список if х["ок"])
-                з["результат"] = f"принято {принято} из {len(список)}"
-                з["польза"] = 2 + min(принято, 3)
+            список = await run_in_threadpool(lambda: _архив(lambda: archive.принять_архив(база, н, name, данные)))
             return {"архив": True, "файлов": len(список),
                     "результаты": [{"имя": х["имя"], "ок": х["ок"],
                                     **({"где": х["запись"]["где"], "новое_имя": х["запись"]["имя"], "вид": х["запись"]["вид"],
                                         "создан_контрагент": х["запись"]["создан_контрагент"], "создан_договор": х["запись"]["создан_договор"],
                                         "контрагент_найден": х["запись"]["контрагент_найден"]} if х["ок"] else {"ошибка": х["ошибка"]})}
                                    for х in список]}
-        with agents.работа("архивариус", "принял файл в архив", f"«{name}»") as з:
-            итог = await run_in_threadpool(lambda: _архив(lambda: archive.принять_файл(
-                база, н, name, данные, kontragent, dogovor, razdel, None, rename, folder)))
-            з["результат"] = f"{итог['вид']} → {итог['где']}"
-            з["польза"] = 2
+        итог = await run_in_threadpool(lambda: _архив(lambda: archive.принять_файл(
+            база, н, name, данные, kontragent, dogovor, razdel, None, rename, folder)))
         return итог
 
     @app.get("/api/archive/file/{fid}")
@@ -1521,11 +977,7 @@ def создать_приложение(настройки: dict, база: Ба
 
     @app.post("/api/archive/sort-inbox")
     def архив_разобрать_входящие():
-        с_ = agents.работа("архивариус", "разбираю входящие", "по кнопке")
-        with с_ as з:
-            n = archive.разобрать_входящие(база, dict(_ии()))
-            з["результат"] = f"разложено: {n}"
-            з["польза"] = 1 + min(n, 3)
+        n = archive.разобрать_входящие(база, dict(_ии()))
         return {"разложено": n}
 
     @app.get("/api/archive/procurement/{did}")
@@ -1544,113 +996,20 @@ def создать_приложение(настройки: dict, база: Ба
     def архив_статус_закупки(did: int, з: ЗакупкаЗапрос):
         return _архив(lambda: archive.задать_закупку(база, did, з.статус))
 
-    @app.post("/api/work-agents/memo", status_code=201)
-    def записка_инженера(з: ЗаписокЗапрос):
-        return work_agents.написать_записку(база, dict(_ии()), _непустой(з.тема, "Тема записки"),
-                                            з.пояснение, з.кому, з.от_кого)
-
-    # ---- Душа ------------------------------------------------------------
-    # Характер и ценности ИИ; настроение считается из дел и разговоров.
-
-    def _душа() -> dict:
-        return {
-            "имя": настройки["имя"],
-            "душа": soul.прочитать(база),
-            "настроение": soul.настроение(база),
-            "знакомство": soul.знакомство(база),
-            "мнения": soul.прочитать_мнения(база),
-            "развитие": soul.прочитать_развитие(база),
-            "учёба": soul.учёба(база),
-            "рост": soul.путь_роста(база),
-            "учёба_агентов": learning.состояние(),
-            "важное": soul.важное(база),
-            "ии": ai.подключён(_ии()),
-            "по_умолчанию": soul.ДУША_ПО_УМОЛЧАНИЮ,
-        }
-
-    @app.get("/api/soul")
-    def душа():
-        return _душа()
-
     @app.get("/api/memory-ring")
     def кольцо_памяти():
-        """Лёгкая сводка для круга на главной: разделы памяти со счётчиками и настроение (цвет ядра)."""
-        return {"разделы": memory_ring.сводка(база), "настроение": _душа().get("настроение") or {}}
-
-    @app.get("/api/mind")
-    def второй_мозг():
-        """Карта «второго мозга»: кластеры, точки, что уже прочитано, рост души и настроение."""
-        д = mind.карта(база)
-        д["настроение"] = _душа().get("настроение") or {}
-        д["имя"] = настройки.get("имя", "")
-        return д
-
-    class ПрочитаноАгентом(BaseModel):
-        агент: str = ""
-        ключи: list[str] = []
-
-    @app.post("/api/mind/study")
-    def мозг_прочитано(п: ПрочитаноАгентом):
-        return mind.отметить(база, п.ключи, п.агент)
+        return {"разделы": memory_ring.сводка(база)}
 
     @app.get("/api/memory-ring-graph")
     def граф_памяти():
-        """Сущности, отношения и задачи с целями: для связей и пути «почему» прямо в круге."""
         return memory_ring.граф(база)
 
     @app.get("/api/memory-ring/{key}")
     def раздел_памяти(key: str, q: str = Query("", max_length=100), n: int = Query(60, ge=1, le=200)):
-        р = memory_ring.раздел(база, key, n, q)
-        if not р:
+        результат = memory_ring.раздел(база, key, n, q)
+        if not результат:
             raise StarletteHTTPException(404, "Такого раздела нет.")
-        return р
-
-    class ИзменениеДуши(BaseModel):
-        душа: dict
-
-    @app.put("/api/soul")
-    def изменить_душу(запрос_: ИзменениеДуши):
-        try:
-            soul.сохранить(база, запрос_.душа)
-        except soul.НевернаяДуша as ошибка:
-            raise StarletteHTTPException(400, str(ошибка))
-        журнал.info("Душа ИИ изменена.")
-        return _душа()
-
-    @app.post("/api/soul/opinions")
-    def обновить_мнения():
-        н = _ии()
-        if not ai.подключён(н):
-            raise StarletteHTTPException(400, "Чтобы душа высказала мнения, подключите ИИ в настройках.")
-        try:
-            soul.обновить_мнения(база, н)
-        except ai.ОшибкаИИ as ошибка:
-            raise StarletteHTTPException(502, f"ИИ не ответил: {ошибка}")
-        return _душа()
-
-    class НастройкиРазвития(BaseModel):
-        включено: bool
-
-    @app.put("/api/soul/development")
-    def настроить_фоновое_развитие(запрос_: НастройкиРазвития):
-        soul.настроить_развитие(база, запрос_.включено)
-        журнал.info("Фоновое развитие Души: %s.", "включено" if запрос_.включено else "выключено")
-        return _душа()
-
-    class УбратьМнение(BaseModel):
-        о: str
-
-    @app.post("/api/soul/opinions/remove")
-    def убрать_мнение(запрос_: УбратьМнение):
-        if not soul.убрать_мнение(база, запрос_.о):
-            raise StarletteHTTPException(404, "Такого мнения нет.")
-        return _душа()
-
-    @app.delete("/api/soul")
-    def сбросить_душу():
-        soul.сбросить(база)
-        журнал.info("Душа ИИ сброшена к исходной.")
-        return _душа()
+        return результат
 
     # ---- Мозги -----------------------------------------------------------
     # Всё, что знает Mizuyori, одним запросом: из этого сайт строит граф.
@@ -1784,13 +1143,4 @@ def создать_приложение(настройки: dict, база: Ба
         журнал.info("Настройки мозгов сохранены.")
         return новые
 
-    work_agents.запустить_фоновое_развитие(база, _ии)
-    senses.запустить_уши(база, _ии)
-    learning.запустить(база, _ии)
-    curation.запустить(база, _ии)
-    evolve.запустить(_ии)
-    memory_plus.запустить(база, _ии)
-    soul.запустить_фоновое_развитие(
-        база, _ии, lambda: последняя_активность[0]
-    )
     return app

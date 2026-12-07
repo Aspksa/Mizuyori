@@ -272,7 +272,7 @@ button.метка:hover { color: var(--текст); border-color: var(--тихи
 .месяц:hover { color: var(--акцент); }
 .дни-недели, .дни { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; }
 .дни-недели span { padding: .3rem 0; font-size: .75rem; color: var(--тихий); }
-.дни-недели span:nth-child(n+6) { color: color-mix(in srgb, var(--акцент) 70%, var(--тихий)); }
+.дни-недели span:nth-child(n/**/+6) { color: color-mix(in srgb, var(--акцент) 70%, var(--тихий)); }
 .день {
   position: relative;
   border: 0;
@@ -1454,95 +1454,8 @@ input[type=date]:invalid, input[type=date]:not(:valid) { color: var(--тихий
 .мозги-вкладки { padding: .2rem; background: var(--панель); border: 1px solid var(--рамка); border-radius: 999px; }
 .мозги-вкладки button { padding: .3rem .8rem; font-size: .82rem; border-radius: 999px; }
 .мозги-верх { z-index: 4; }
-.мозги[data-вкладка="душа"] > :not(.мозги-верх):not(.душа) { display: none !important; }
+
 .мозги[data-вкладка="душа"] .мозги-верх > :not(.мозги-вкладки) { display: none; }
-
-.душа {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 23rem;
-  background: radial-gradient(ellipse at 35% 50%, color-mix(in srgb, var(--фон) 70%, transparent), var(--фон) 75%);
-  animation: душа-появление .5s ease;
-}
-.душа[hidden] { display: none; }
-@keyframes душа-появление { from { opacity: 0; } to { opacity: 1; } }
-.душа-сцена { position: relative; min-height: 0; }
-#душа-холст { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.душа-подпись {
-  position: absolute; left: 0; right: 0; bottom: calc(1.6rem * var(--п));
-  display: flex; flex-direction: column; align-items: center; gap: .35rem; pointer-events: none;
-}
-.душа-имя { font-size: 1.6rem; font-weight: 700; letter-spacing: .02em; }
-.душа-настроение {
-  --цвет-души: var(--акцент);
-  display: inline-flex; align-items: center; gap: .45rem;
-  padding: .25rem .8rem; border-radius: 999px; font-size: .9rem;
-  color: var(--цвет-души); border: 1px solid color-mix(in srgb, var(--цвет-души) 45%, transparent);
-  background: color-mix(in srgb, var(--цвет-души) 12%, transparent);
-  transition: color .8s, border-color .8s, background .8s;
-}
-.душа-значок { font-weight: 700; }
-
-.душа-панель {
-  overflow-y: auto;
-  padding: calc(3.6rem * var(--п)) calc(1rem * var(--п)) calc(1rem * var(--п));
-  border-left: 1px solid var(--рамка);
-  background: color-mix(in srgb, var(--панель) 88%, transparent);
-  backdrop-filter: blur(8px);
-  display: flex; flex-direction: column; gap: .75rem;
-}
-.душа-шапка { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
-.душа-шапка h2 { margin: 0; font-size: 1.15rem; }
-.душа-кнопки { display: flex; gap: .4rem; }
-.душа-карточка {
-  padding: .8rem .9rem; border-radius: var(--скругление, 12px);
-  border: 1px solid var(--рамка); background: var(--поверхность);
-  transition: border-color .2s, transform .2s;
-}
-.душа-карточка:hover { border-color: color-mix(in srgb, var(--акцент) 45%, var(--рамка)); }
-.душа-карточка h3 { margin: 0 0 .5rem; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--тихий); font-weight: 600; }
-.душа-карточка p { margin: 0; line-height: 1.45; }
-.душа-суть { font-size: .98rem; }
-.душа-настрой { display: flex; gap: .8rem; align-items: flex-start; }
-.душа-значок.большой {
-  flex: none; display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 50%;
-  font-size: 1.2rem; color: var(--цвет-души);
-  background: color-mix(in srgb, var(--цвет-души) 16%, transparent);
-  box-shadow: 0 0 18px color-mix(in srgb, var(--цвет-души) 45%, transparent);
-}
-.душа-причины { margin: .3rem 0 0; padding-left: 1rem; color: var(--тихий); font-size: .85rem; }
-.душа-энергия-строка { display: flex; align-items: center; gap: .6rem; margin-top: .7rem; font-size: .8rem; color: var(--тихий); }
-.душа-энергия { flex: 1; height: .4rem; border-radius: 999px; background: var(--рамка); overflow: hidden; }
-.душа-энергия span { display: block; height: 100%; border-radius: inherit; background: var(--цвет-души); transition: width .8s; }
-.душа-фишки { display: flex; flex-wrap: wrap; gap: .4rem; }
-.душа-фишка {
-  display: inline-flex; align-items: center; gap: .3rem;
-  padding: .25rem .65rem; border-radius: 999px; font-size: .85rem;
-  border: 1px solid color-mix(in srgb, var(--акцент) 35%, var(--рамка));
-  background: color-mix(in srgb, var(--акцент) 9%, transparent);
-}
-.душа-убрать { border: 0; background: none; color: var(--тихий); cursor: pointer; font-size: 1rem; line-height: 1; padding: 0 0 0 .1rem; }
-.душа-убрать:hover { color: var(--текст); }
-.душа-поле {
-  width: 100%; box-sizing: border-box; font: inherit; font-size: .9rem; color: var(--текст);
-  background: var(--фон); border: 1px solid var(--рамка); border-radius: 8px; padding: .45rem .6rem; resize: vertical;
-}
-.душа-поле:focus { outline: none; border-color: var(--акцент); }
-.душа-добавить { width: auto; flex: 1 1 8rem; border-radius: 999px; padding: .25rem .7rem; }
-.душа-числа { display: grid; grid-template-columns: repeat(2, 1fr); gap: .5rem; }
-.душа-число { display: flex; flex-direction: column; padding: .45rem .55rem; border-radius: 8px; background: var(--фон); }
-.душа-число strong { font-size: 1.25rem; }
-.душа-число span { font-size: .78rem; color: var(--тихий); }
-.душа-сброс { align-self: flex-start; }
-.душа-примечание { margin: 0; font-size: .78rem; color: var(--тихий); }
-.душа-ошибка { color: var(--тихий); }
-
-@media (max-width: 44rem) {
-  .душа { grid-template-columns: 1fr; grid-template-rows: 55% 45%; }
-  .душа-панель { border-left: 0; border-top: 1px solid var(--рамка); padding-top: calc(1rem * var(--п)); }
-}
 
 /* ---- Душа: переход, мнения, мысли ---- */
 #мозги-холст.схлопывается {
@@ -1551,30 +1464,9 @@ input[type=date]:invalid, input[type=date]:not(:valid) { color: var(--тихий
 }
 #мозги-холст.разворачивается { animation: граф-раскрытие .6s cubic-bezier(.2, .8, .3, 1); }
 @keyframes граф-раскрытие { from { transform: scale(.5); opacity: 0; } to { transform: none; opacity: 1; } }
-.душа-панель, .душа-подпись { transition: opacity .35s, transform .35s; }
-.душа.уходит .душа-панель { opacity: 0; transform: translateX(16px); }
-.душа.уходит .душа-подпись { opacity: 0; transform: scale(.9); }
-.душа:not(.уходит) .душа-панель { animation: душа-панель .55s .15s both cubic-bezier(.2, .8, .3, 1); }
-@keyframes душа-панель { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
 
-.душа-список-мнений { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .55rem; }
-.душа-мнение { display: grid; grid-template-columns: auto 1fr auto; gap: .55rem; align-items: start;
-  padding: .5rem .55rem; border-radius: 8px; background: var(--фон); --тон: #3ecf9a; }
-.душа-мнение.тон-радуюсь { --тон: #f5c451; }
-.душа-мнение.тон-сомневаюсь { --тон: #9a8cff; }
-.душа-мнение.тон-беспокоюсь { --тон: #ff7a59; }
-.душа-тон { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; font-weight: 700; font-size: .85rem;
-  color: var(--тон); background: color-mix(in srgb, var(--тон) 15%, transparent); }
-.душа-мнение strong { font-size: .88rem; }
-.душа-мнение p { font-size: .88rem; margin: .15rem 0 0; }
-.душа-мнение small { display: block; margin-top: .2rem; color: var(--тихий); font-size: .78rem; }
-.душа-мнения-низ { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-top: .6rem;
-  font-size: .75rem; color: var(--тихий); }
-.душа-пусто { color: var(--тихий); font-size: .88rem; }
 .вспышка { animation: вспышка 1.2s ease; }
 @keyframes вспышка { 0%, 100% { box-shadow: none; } 25% { box-shadow: 0 0 0 2px var(--акцент), 0 0 24px color-mix(in srgb, var(--акцент) 50%, transparent); } }
-.душа-переключатель { display: flex; gap: .6rem; align-items: flex-start; font-size: .88rem; cursor: pointer; }
-.душа-переключатель input { margin-top: .2rem; accent-color: var(--акцент); }
 
 /* 💭 мысль в чате */
 .мысль-кнопка {
@@ -1594,8 +1486,8 @@ input[type=date]:invalid, input[type=date]:not(:valid) { color: var(--тихий
 .мысль-сообщения[hidden] { display: none; }
 @keyframes мысль-раскрытие { from { opacity: 0; transform: translateY(-4px); } }
 @media (prefers-reduced-motion: reduce) {
-  #мозги-холст.схлопывается, .душа-панель, .душа-подпись { transition: none; }
-  #мозги-холст.разворачивается, .душа:not(.уходит) .душа-панель { animation: none; }
+  #мозги-холст.схлопывается{ transition: none; }
+  #мозги-холст.разворачивается{ animation: none; }
 }
 @media (max-width: 44rem) { .мозги-верх .мозги-счёт { display: none; } }
 
@@ -1604,127 +1496,38 @@ input[type=date]:invalid, input[type=date]:not(:valid) { color: var(--тихий
 /* =============================================================================
    ГЛАВНАЯ → КОНВЕЙЕР АГЕНТОВ (под чатом)
    ============================================================================= */
-.конвейер { display: flex; flex-direction: column; min-height: 0; padding: calc(.8rem * var(--п)) calc(.7rem * var(--п)); }
-.конвейер-шапка { display: flex; align-items: baseline; flex-wrap: wrap; gap: .2rem .6rem; padding: 0 .3rem .5rem; border-bottom: 1px solid var(--рамка); margin-bottom: .4rem; }
-.конвейер-шапка h2 { margin: 0; font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: var(--тихий); font-weight: 600; }
-.конвейер-шапка .ссылка { font-size: .8rem; border: 1px solid var(--линия, rgba(120,150,200,.28)); border-radius: 999px; padding: .2rem .7rem; }
-.конвейер-шапка .ссылка:first-of-type { margin-left: auto; }
-.конвейер-шапка .ссылка:hover { border-color: #58c4ff; }
-.конвейер-шапка .агенты-итог { order: 3; flex-basis: 100%; }
-.агенты-итог { font: .72rem ui-monospace, "Cascadia Mono", Consolas, monospace; color: var(--тихий); }
-.агенты-итог.активно { color: var(--акцент); }
+
 .счётчик { display: inline-grid; place-items: center; min-width: 1.1rem; height: 1.1rem; padding: 0 .3rem; margin-left: .2rem;
   border-radius: 999px; background: var(--акцент); color: var(--на-акценте); font-size: .7rem; font-weight: 700; }
 .счётчик[hidden] { display: none; }
-.конвейер-лента { position: relative; flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
-#конвейер-холст { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
-.агенты-ряд { position: relative; display: flex; flex-direction: column; gap: .2rem; }
-.агенты-группа-шапка { display: flex; justify-content: space-between; align-items: center; width: 100%; margin-top: .35rem;
-  padding: .3rem .4rem .3rem 2.2rem; border: 0; background: none; color: var(--тихий); cursor: pointer; font: inherit;
-  font-size: .74rem; letter-spacing: .1em; text-transform: uppercase; font-weight: 600; text-align: left; position: relative; }
-.агенты-группа-шапка::before { content: "▾"; position: absolute; left: .95rem; transition: transform .2s; }
-.агенты-группа.свёрнута .агенты-группа-шапка::before { transform: rotate(-90deg); }
-.агенты-группа-шапка:hover { color: var(--текст); }
-.агенты-группа.идёт .агенты-группа-шапка { color: var(--акцент); }
-.агенты-группа-счёт { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: 0; text-transform: none; }
-.агенты-группа-список { display: flex; flex-direction: column; gap: .15rem; }
-.агенты-группа.свёрнута .агенты-группа-список { display: none; }
-.агент { position: relative; display: flex; align-items: center; gap: .65rem; width: 100%; min-width: 0;
-  padding: .4rem .45rem; border: 0; border-radius: 10px; background: none; color: inherit; font: inherit; cursor: pointer; text-align: left;
-  transition: background .2s; }
-.агент.работает { background: color-mix(in srgb, var(--акцент) 9%, transparent); }
-.агент-текст { display: flex; flex-direction: column; min-width: 0; flex: 1; gap: .05rem; }
-.агент-строка-имени { display: flex; align-items: baseline; gap: .4rem; min-width: 0; }
-.агент-последнее { font-size: .7rem; color: var(--тихий); opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.агент:hover { background: color-mix(in srgb, var(--акцент) 8%, transparent); }
-.агент:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--акцент); }
-.агент-круг { position: relative; width: 2.6rem; height: 2.6rem; display: grid; place-items: center; flex: none; z-index: 2; }
-.агент-круг.большой { width: 4rem; height: 4rem; }
-.агент-круг.большой .агент-значок { width: 1.7rem; height: 1.7rem; }
-.агент-кольцо { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
-.агент-кольцо circle { fill: none; stroke-width: 2; }
-.агент-фон { stroke: var(--рамка); fill: color-mix(in srgb, var(--акцент) 5%, var(--поверхность)) !important; }
-.агент-дуга { stroke: color-mix(in srgb, var(--акцент) 75%, transparent); stroke-dasharray: 0 100; stroke-linecap: round; transition: stroke-dasharray .6s; }
-.агент-бег { stroke: var(--акцент); stroke-dasharray: 22 78; stroke-linecap: round; opacity: 0; transform-origin: 24px 24px; }
-.работает .агент-бег, .агент.работает .агент-бег { opacity: 1; animation: агент-бег 1.1s linear infinite; }
-.агент.работает .агент-круг, .агент-круг.работает { filter: drop-shadow(0 0 8px color-mix(in srgb, var(--акцент) 55%, transparent)); }
-@keyframes агент-бег { to { transform: rotate(360deg); } }
-.агент-значок { width: 1.25rem; height: 1.25rem; color: var(--акцент); position: relative; z-index: 2; transition: opacity .3s; }
-.агент.спит .агент-значок { opacity: .45; }
-.агент.работает .агент-значок { animation: агент-дыхание 1.1s ease-in-out infinite; }
-@keyframes агент-дыхание { 50% { transform: scale(1.12); } }
-.агент-точка { position: absolute; right: .1rem; bottom: .1rem; width: .5rem; height: .5rem; border-radius: 50%; z-index: 2;
-  background: var(--рамка); border: 2px solid var(--поверхность); }
-.агент:not(.спит) .агент-точка { background: #3ecf9a; }
-.агент.ошибка .агент-точка { background: #ff6b5b; }
-.агент.работает .агент-точка { background: var(--акцент); animation: огонёк 1s infinite; }
-.агент.успех .агент-круг { animation: агент-успех .7s ease; }
-.агент.провал .агент-круг { animation: агент-провал .5s ease; }
-@keyframes агент-успех { 40% { transform: scale(1.12); } }
-@keyframes агент-провал { 20%, 60% { transform: translateX(-3px); } 40%, 80% { transform: translateX(3px); } }
-.агент-имя { font-size: .78rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-.агент-звёзды { font-size: .72rem; letter-spacing: .05em; color: #f5c451; line-height: 1; }
-.агент-счёт { font-size: .74rem; color: var(--тихий); white-space: nowrap; }
-.агент.работает .агент-счёт { color: var(--акцент); }
-.агент-записки { flex: none; font-size: .72rem; padding: .05rem .35rem; border-radius: 999px;
-  background: var(--акцент); color: var(--на-акценте); font-weight: 700; }
-.агент-записки[hidden] { display: none; }
 
 /* окно агента */
-.окно.агент-окно { max-width: 40rem; display: flex; flex-direction: column; max-height: min(88vh, 46rem); }
-.агент-заголовок { display: flex; gap: .9rem; align-items: center; }
-.агент-что { color: var(--тихий); font-size: .88rem; margin-top: .1rem; }
-.агент-уровень { display: flex; align-items: center; gap: .55rem; margin-top: .35rem; font-size: .78rem; color: var(--тихий); }
-.агент-уровень .агент-звёзды { font-size: .85rem; }
-.агент-опыт { width: 6rem; height: .35rem; border-radius: 999px; background: var(--рамка); overflow: hidden; }
-.агент-опыт span { display: block; height: 100%; background: #f5c451; border-radius: inherit; }
-.агент-вкладки { margin: 0 calc(1.25rem * var(--п)); align-self: flex-start; }
-.агент-тело { overflow-y: auto; display: flex; flex-direction: column; gap: .8rem; }
-.агент-поиск, .агент-форма input, .агент-форма select, .доска-форма input, .доска-форма select {
+
+ .доска-форма input, .доска-форма select {
   font: inherit; font-size: .9rem; color: var(--текст); background: var(--фон); border: 1px solid var(--рамка);
   border-radius: 8px; padding: .45rem .65rem; min-width: 0; }
-.агент-поиск { width: 100%; box-sizing: border-box; }
-.агент-форма, .доска-форма { display: flex; gap: .4rem; }
-.агент-форма input, .доска-форма input { flex: 1; }
-.агент-история, .агент-заметки, .записки { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .45rem; }
-.агент-история li { display: grid; grid-template-columns: 1.4rem 1fr; gap: .5rem; padding: .55rem .65rem; border-radius: 8px; background: var(--фон); }
-.агент-история li.неудача { border-left: 2px solid #ff6b5b; }
-.агент-итог-значок { display: grid; place-items: center; width: 1.4rem; height: 1.4rem; border-radius: 50%; font-size: .8rem; font-weight: 700;
-  color: var(--акцент); background: color-mix(in srgb, var(--акцент) 14%, transparent); }
-.неудача .агент-итог-значок { color: #ff6b5b; background: color-mix(in srgb, #ff6b5b 14%, transparent); }
-.агент-строка { display: flex; justify-content: space-between; gap: .6rem; align-items: baseline; }
-.агент-строка strong { font-size: .88rem; }
-.агент-строка time { font-size: .72rem; color: var(--тихий); white-space: nowrap; }
-.агент-почему { font-size: .8rem; color: var(--тихий); margin-top: .1rem; }
-.агент-результат { font-size: .86rem; margin-top: .15rem; }
-.агент-польза { display: inline-block; margin-top: .25rem; font-size: .7rem; color: #f5c451; }
-.агент-пояснение { margin: 0; font-size: .82rem; color: var(--тихий); }
-.агент-группа h3 { margin: .2rem 0 .4rem; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--тихий); }
-.агент-заметки li { display: grid; grid-template-columns: 1fr auto auto; gap: .5rem; align-items: center; padding: .45rem .6rem;
-  border-radius: 8px; background: var(--фон); font-size: .88rem; }
-.агент-заметки small { color: var(--тихий); font-size: .72rem; white-space: nowrap; }
+
+ .доска-форма { display: flex; gap: .4rem; }
+ .доска-форма input { flex: 1; }
+ .записки { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .45rem; }
+
 .записки li { padding: .55rem .65rem; border-radius: 8px; background: var(--фон); font-size: .88rem; border-left: 2px solid transparent; }
 .записки li.новая { border-left-color: var(--акцент); }
 .записки li small { color: var(--акцент); font-size: .72rem; }
-.записки li.пусто, .агент-тело .пусто { color: var(--тихий); background: none; }
+.записки li.пусто{ color: var(--тихий); background: none; }
 .доска-окно .окно-тело { display: flex; flex-direction: column; gap: .8rem; max-height: 65vh; overflow-y: auto; }
 #доска-очистить { align-self: flex-start; font-size: .8rem; }
-@media (prefers-reduced-motion: reduce) {
-  .агент.работает .агент-бег, .агент-круг.работает .агент-бег, .агент.работает .агент-значок,
-  .агент.успех .агент-круг, .агент.провал .агент-круг { animation: none; }
-}
+
 /* уже экран — агенты под чатом, в две-три колонки */
 @media (max-width: 80rem) {
   main.главная { grid-template-columns: minmax(15rem, 17rem) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
   main.главная > .колонка { grid-row: span 2; }
-  .конвейер { grid-column: 2; }
-  .конвейер { max-height: 15rem; }
-  .агенты-ряд { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); column-gap: .6rem; align-items: start; }
+
 }
 @media (max-width: 44rem) {
   main.главная { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
   main.главная > .колонка { grid-row: auto; }
-  .конвейер { grid-column: 1; max-height: none; }
+
 }
 
 /* =============================================================================
@@ -2261,22 +2064,7 @@ input[type=date]:invalid, input[type=date]:not(:valid) { color: var(--тихий
 .работа-содержимое > * { flex-shrink: 0; }
 
 /* Активность агента за неделю */
-.агент-неделя { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; flex: none; }
-.агент-неделя i { display: block; width: 3px; border-radius: 1px; background: color-mix(in srgb, var(--акцент) 45%, transparent); transition: height .4s ease; }
-.агент-неделя i.сегодня { background: var(--акцент); }
-.агент-уровень .агент-неделя { height: 18px; } .агент-уровень .агент-неделя i { width: 4px; }
-.агент-строка-имени { display: flex; align-items: center; justify-content: space-between; gap: .4rem; min-width: 0; }
 
-.агент-учёба { display: flex; align-items: center; justify-content: space-between; gap: .6rem; flex-wrap: wrap;
-  padding: .5rem .7rem; border: 1px solid var(--рамка); border-radius: var(--скругление, 10px); font-size: .8rem; color: var(--тихий); }
-.агент-ревизия:empty { display: none; }
-.агент-ревизия { margin-top: .6rem; }
-.агент-ревизия h3 { margin: 0 0 .4rem; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--тихий); }
-.агент-заметки li.сомнительно { border-color: var(--акцент); }
-.агент-вкладки { flex: none; min-height: 2.4rem; }
-.агент-заметки li.ревизия-пункт { display: grid; grid-template-columns: 1fr auto auto; gap: .3rem .6rem; align-items: center; }
-.агент-заметки li.ревизия-пункт > span { grid-column: 1 / -1; }
-.агент-заметки li.ревизия-пункт > small { grid-column: 1; }
 .чат-ввод .кнопка-значок { flex: none; align-self: flex-end; }
 
 .ремонты-список { display: flex; flex-direction: column; gap: .5rem; margin-top: .4rem; }
@@ -2289,50 +2077,8 @@ input[type=date]:invalid, input[type=date]:not(:valid) { color: var(--тихий
 /* =============================================================================
    АГЕНТЫ: плитки по пять в ряд, ряды идут вниз; цвет группы у кружка и шапки
    ============================================================================= */
-.агенты-ряд { gap: .35rem; }
-.агенты-группа { --гц: var(--акцент); }
-.агенты-группа-шапка { color: color-mix(in srgb, var(--гц) 75%, var(--тихий)); padding-left: 1.5rem; margin-top: .55rem; }
-.агенты-группа-шапка::before { left: .35rem; }
-.агенты-группа-шапка::after { content: ""; position: absolute; left: 1.05rem; bottom: .2rem; width: .45rem; height: .45rem; border-radius: 50%; background: var(--гц); display: none; }
-.агенты-группа-список { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .4rem; }
-.агент { flex-direction: column; justify-content: flex-start; gap: .3rem; padding: .55rem .25rem .45rem; text-align: center;
-  border: 1px solid color-mix(in srgb, var(--гц, var(--акцент)) 18%, var(--рамка)); border-radius: 12px;
-  background: color-mix(in srgb, var(--гц, var(--акцент)) 4%, transparent); min-height: 5.2rem;
-  transition: background .2s, transform .15s, border-color .2s, box-shadow .3s; }
-.агент:hover { transform: translateY(-2px); border-color: var(--гц, var(--акцент)); background: color-mix(in srgb, var(--гц, var(--акцент)) 11%, transparent); }
-.агент .агент-круг { width: 2.3rem; height: 2.3rem; }
-.агент .агент-значок { width: 1.1rem; height: 1.1rem; color: var(--гц, var(--акцент)); }
-.агент .агент-дуга { stroke: color-mix(in srgb, var(--гц, var(--акцент)) 85%, transparent); }
-.агент .агент-бег { stroke: var(--гц, var(--акцент)); }
-.агент.работает { border-color: var(--гц, var(--акцент)); background: color-mix(in srgb, var(--гц, var(--акцент)) 14%, transparent);
-  box-shadow: 0 0 14px color-mix(in srgb, var(--гц, var(--акцент)) 35%, transparent); animation: плитка-пульс 1.6s ease-in-out infinite; }
-.агент.работает .агент-круг { filter: drop-shadow(0 0 7px color-mix(in srgb, var(--гц, var(--акцент)) 60%, transparent)); }
+
 @keyframes плитка-пульс { 50% { box-shadow: 0 0 22px color-mix(in srgb, var(--гц, var(--акцент)) 55%, transparent); } }
-.агент.спит { opacity: .72; }
-.агент.спит:hover { opacity: 1; }
-.агент-текст { align-items: center; flex: none; width: 100%; gap: .1rem; }
-.агент-строка-имени { justify-content: center; width: 100%; }
-.агент-имя { font-size: .72rem; line-height: 1.15; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
-  overflow: hidden; word-break: break-word; min-height: 1.55em; }
-.агент-неделя-место, .агент-последнее { display: none; }
-.агент-счёт { font-size: .7rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-.агент.работает .агент-счёт { color: var(--гц, var(--акцент)); font-weight: 600; }
-.агент-записки { position: absolute; top: .25rem; right: .3rem; font-size: .68rem; padding: 0 .3rem; }
-.агент-точка { background: var(--рамка); }
-.конвейер-лента { padding-right: .15rem; }
-@media (prefers-reduced-motion: reduce) { .агент.работает { animation: none; } }
-@media (max-width: 80rem) {
-  .агенты-ряд { display: flex; }
-  .конвейер { max-height: 24rem; }
-}
-@media (max-width: 44rem) {
-  .агенты-группа-список { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .25rem; }
-  .агент { min-height: 5rem; padding-inline: .1rem; }
-  .агент-имя { font-size: .7rem; }
-}
-
-.агент-имя.длинное { font-size: .68rem; letter-spacing: -.01em; }
-
 
 /* =============================================================================
    РАБОТА → АРХИВ И КОНТРАГЕНТЫ (папки как на Яндекс.Диске)
@@ -2417,42 +2163,15 @@ input[type=date]:invalid, input[type=date]:not(:valid) { color: var(--тихий
 
 /* ---- Агенты на главной: свечение, вращающаяся кромка, звёзды, пульс ---- */
 @property --угол { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
-.агент { overflow: visible; isolation: isolate; }
-.агент::before { content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: -1; opacity: 0; transition: opacity .4s;
-  background: radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--гц, var(--акцент)) 32%, transparent), transparent 70%); }
-.агент:hover::before, .агент.работает::before { opacity: 1; }
-.агент::after { content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1.6px; pointer-events: none; opacity: 0; transition: opacity .3s;
-  background: conic-gradient(from var(--угол), transparent 0 62%, var(--гц, var(--акцент)) 100%);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
-.агент.работает::after { opacity: 1; animation: кромка 2.2s linear infinite; }
+
 @keyframes кромка { to { --угол: 360deg; } }
-.агент.работает { animation: none; }
-.агент-звёзды { display: block; font-size: .68rem; letter-spacing: .08em; color: #f5c451; line-height: 1; opacity: .9; }
-.агент.спит .агент-звёзды { opacity: .45; }
-.агент-неделя-место { display: flex !important; justify-content: center; height: 10px; margin-top: .1rem; }
-.агент-неделя-место .агент-неделя { height: 10px; align-items: flex-end; gap: 1.5px; }
-.агент-неделя-место .агент-неделя i { width: 3px; background: color-mix(in srgb, var(--гц, var(--акцент)) 55%, transparent); border-radius: 1px; }
-.агент-неделя-место .агент-неделя i.сегодня { background: var(--гц, var(--акцент)); }
-.агент { min-height: 6.2rem; }
-.агент.успех { animation: плитка-успех .7s ease; }
+
 @keyframes плитка-успех { 30% { transform: scale(1.06); } }
-.агенты-пульс { display: inline-flex; align-items: flex-end; gap: 2px; height: .9rem; order: 2; margin-left: .2rem; opacity: .4; }
-.агенты-пульс i { width: 3px; height: 30%; border-radius: 2px; background: var(--акцент); transition: height .3s; }
-.агенты-пульс.идёт { opacity: 1; }
-.агенты-пульс.идёт i { animation: пульс-столбик .9s ease-in-out infinite; }
-.агенты-пульс.идёт i:nth-child(2) { animation-delay: -.15s; } .агенты-пульс.идёт i:nth-child(3) { animation-delay: -.3s; }
-.агенты-пульс.идёт i:nth-child(4) { animation-delay: -.45s; } .агенты-пульс.идёт i:nth-child(5) { animation-delay: -.6s; }
+
 @keyframes пульс-столбик { 0%, 100% { height: 25%; } 50% { height: 100%; } }
-.агент-круг .агент-дуга { filter: drop-shadow(0 0 3px color-mix(in srgb, var(--гц, var(--акцент)) 60%, transparent)); }
-.агент.спит .агент-круг { animation: дыхание-покоя 5s ease-in-out infinite; }
+
+
 @keyframes дыхание-покоя { 50% { transform: scale(1.04); } }
-@media (prefers-reduced-motion: reduce) {
-  .агент.работает::after, .агенты-пульс.идёт i, .агент.спит .агент-круг { animation: none; }
-}
-.агент-строка-имени { flex-direction: column; align-items: center; gap: .1rem; }
-.агент-имя { overflow-wrap: normal; word-break: normal; hyphens: none; }
-.агент-имя.длинное { font-size: .68rem; }
 
 /* ---- Окно «Обмен между агентами» ---- */
 .окно.обмен-окно { max-width: 44rem; max-height: min(90vh, 50rem); }
@@ -2464,7 +2183,7 @@ input[type=date]:invalid, input[type=date]:not(:valid) { color: var(--тихий
   background: color-mix(in srgb, var(--гц, var(--акцент)) 14%, transparent); border: 1px solid color-mix(in srgb, var(--гц, var(--акцент)) 45%, transparent); }
 .обмен-кружок { display: grid; place-items: center; width: 1.4rem; height: 1.4rem; border-radius: 50%; font-size: .75rem; color: var(--гц, var(--акцент));
   background: color-mix(in srgb, var(--гц, var(--акцент)) 18%, var(--поверхность)); }
-.обмен-кружок .агент-значок { width: .85rem; height: .85rem; color: var(--гц, var(--акцент)); }
+
 .обмен-стрелка { color: var(--тихий); font-size: .95rem; }
 .обмен-стрелка.бежит { animation: стрелка-бег 1.6s ease-in-out infinite; display: inline-block; }
 @keyframes стрелка-бег { 0%, 100% { transform: translateX(-2px); opacity: .5; } 50% { transform: translateX(3px); opacity: 1; } }
@@ -2486,9 +2205,9 @@ input[type=date]:invalid, input[type=date]:not(:valid) { color: var(--тихий
 .обмен-статус.да { color: #3ecf9a; }
 @media (prefers-reduced-motion: reduce) { .обмен-стрелка.бежит { animation: none; } }
 
-.агент.получил { animation: плитка-получил .8s cubic-bezier(.3, 1.6, .5, 1); }
+
 @keyframes плитка-получил { 0% { transform: scale(1); } 30% { transform: scale(1.1) translateY(-3px); } 100% { transform: scale(1); } }
-@media (prefers-reduced-motion: reduce) { .агент.получил { animation: none; } }
+
 
 /* Мозги → Список */
 .мозги-список { position: absolute; inset: 0; z-index: 3; overflow-y: auto; padding: 4.4rem 1.4rem 2.5rem; background: var(--фон); animation: душа-появление .4s ease; }
@@ -2565,24 +2284,6 @@ input[type=date]:invalid, input[type=date]:not(:valid) { color: var(--тихий
 }
 
 /* Душа: порядок — иконки, цвета разделов, кольцо энергии */
-.душа-карточка h3 { display: flex; align-items: center; gap: .45rem; }
-.душа-карточка h3 svg { opacity: .85; flex: none; }
-.душа-карточка[style*="--ц"] h3 { color: var(--ц); }
-.душа-число-раздела { margin-left: auto; font-style: normal; font-size: .72rem; padding: .05rem .5rem; border-radius: 999px; background: color-mix(in srgb, var(--ц) 18%, transparent); color: var(--ц); }
-.душа-карточка[style*="--ц"] .душа-фишка { border-color: color-mix(in srgb, var(--ц) 45%, transparent); background: color-mix(in srgb, var(--ц) 9%, transparent); }
-.душа-кольцо { position: relative; width: 4.2rem; height: 4.2rem; flex: none; display: grid; place-items: center; align-content: center; color: var(--цвет-души, #3ecf9a); }
-.душа-кольцо svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
-.душа-кольцо circle { fill: none; stroke-width: 3.6; stroke-linecap: round; }
-.душа-кольцо .ф { stroke: color-mix(in srgb, currentColor 20%, transparent); }
-.душа-кольцо .д { stroke: currentColor; filter: drop-shadow(0 0 4px currentColor); }
-.душа-кольцо b { font-size: 1.15rem; line-height: 1; position: relative; }
-.душа-кольцо small { display: none; }
-.душа-кольцо b::after { content: "%"; font-size: .7rem; opacity: .7; margin-left: 1px; }
-.душа-тоны { display: flex; gap: .4rem; flex-wrap: wrap; margin-bottom: .6rem; }
-.душа-тон-счёт { display: inline-flex; align-items: center; gap: .3rem; padding: .22rem .55rem; border-radius: 999px; font-size: .76rem;
-  background: color-mix(in srgb, currentColor 12%, transparent); border: 1px solid color-mix(in srgb, currentColor 35%, transparent); }
-.душа-тон-счёт.нет { opacity: .3; } .душа-тон-счёт small { color: inherit; opacity: .85; }
-.душа-тон { display: inline-grid; place-items: center; }
 
 /* Душа: как она учится */
 .учёба-статус { display: flex; gap: .4rem; flex-wrap: wrap; margin-bottom: .6rem; }
@@ -2959,7 +2660,7 @@ input[type=date]:invalid, input[type=date]:not(:valid) { color: var(--тихий
 
 .обмен-стрелка { display: inline-grid; place-items: center; }
 .обмен-стрелка .обмен-зн { width: 1.1rem; height: 1.1rem; }
-.обмен-кружок .агент-значок { width: .9rem; height: .9rem; }
+
 .обмен-поток .обмен-полоса i { box-shadow: 0 0 10px -2px currentColor; transition: width .6s ease; }
 
 .обмен-событие {
@@ -3003,9 +2704,7 @@ input[type=date]:invalid, input[type=date]:not(:valid) { color: var(--тихий
 .роль-подсказка { margin: 0; padding: .7rem .9rem; border-radius: calc(var(--радиус) * .7); border: 1px dashed var(--рамка); background: color-mix(in srgb, var(--текст) 3%, transparent); white-space: pre-wrap; font: .78rem/1.5 ui-monospace, Consolas, monospace; color: var(--тихий); }
 
 /* ===== Поручения агентам ===== */
-.окно.поручения-окно { max-width: 50rem; max-height: min(92vh, 52rem); }
-.поручения-вкладки { align-self: flex-start; margin: 0 1.2rem .6rem; }
-#поручения-тело { display: flex; flex-direction: column; gap: .8rem; overflow-y: auto; }
+
 .пор-зн { width: 1.05em; height: 1.05em; flex: none; } .пор-зн.мал { width: .85em; height: .85em; }
 .пор-предупреждение { margin: 0; padding: .6rem .8rem; border-radius: calc(var(--радиус) * .7); font-size: .82rem; background: color-mix(in srgb, #f5a34b 14%, transparent); border: 1px solid color-mix(in srgb, #f5a34b 40%, transparent); }
 .пор-список { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .7rem; }
@@ -3133,80 +2832,35 @@ input[type=date]:invalid, input[type=date]:not(:valid) { color: var(--тихий
 .эл-секунды { gap: .6cqw; margin-left: 1.5cqw; }
 
 /* ===== Агенты: видны активные, остальные по кнопке «все» ===== */
-.агенты-группа { position: relative; }
-.агенты-группа-все { position: absolute; right: 3.2rem; top: .55rem; padding: .1rem .5rem; border-radius: 999px; font-size: .72rem;
-  border: 1px solid color-mix(in srgb, var(--гц) 40%, var(--рамка)); background: transparent; color: var(--тихий); cursor: pointer; z-index: 3; }
-.агенты-группа-все:hover { color: var(--текст); border-color: var(--гц); }
-.агенты-группа.компакт .агенты-группа-все { color: var(--гц); border-color: var(--гц); }
-.агенты-группа.компакт .агент:not(.интересен) { display: none; }
-.агент.интересен { opacity: 1; }
-.агент.работает { border-color: var(--гц, var(--акцент)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--гц, var(--акцент)) 45%, transparent), 0 0 14px color-mix(in srgb, var(--гц, var(--акцент)) 25%, transparent); }
-.агент.спит:not(.интересен) { opacity: .55; }
-.агент.есть-замечания::before { content: attr(data-замечаний); position: absolute; top: .3rem; right: .35rem; z-index: 4; min-width: 1.05rem; height: 1.05rem;
-  padding: 0 .25rem; border-radius: 999px; display: grid; place-items: center; background: #f5a34b; color: #1a1205; font-size: .72rem; font-weight: 700; }
 
 /* ===== Главный экран: «Ждёт вас» и «Сегодня» над чатом ===== */
-.итоги-дня { border-bottom: 1px solid var(--рамка); padding: .55rem .9rem; display: grid; gap: .45rem; }
-.итоги-дня[hidden], .ждёт-вас[hidden] { display: none; }
-.ждёт-вас { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .5rem; }
-.ждёт-вас > b { font-size: .82rem; color: #f5a34b; font-weight: 700; }
-.ждёт-вас button { padding: .25rem .7rem; border-radius: 999px; border: 1px solid #f5a34b; background: color-mix(in srgb, #f5a34b 10%, transparent);
-  color: var(--текст); font: inherit; font-size: .8rem; cursor: pointer; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ждёт-вас button:hover { background: color-mix(in srgb, #f5a34b 22%, transparent); }
-.сегодня-список summary { cursor: pointer; font-size: .82rem; color: var(--тихий); list-style: none; display: flex; gap: .7rem; align-items: center; }
-.сегодня-список summary::-webkit-details-marker { display: none; }
-.сегодня-список summary::before { content: "▸"; font-size: .7rem; transition: transform .15s; }
-.сегодня-список[open] summary::before { transform: rotate(90deg); }
-.сегодня-список summary .срочно { color: #ff7a7a; font-weight: 600; }
-.сегодня-список summary .внимание { color: #f5a34b; font-weight: 600; }
-.сегодня-список summary .тихо { color: #3ecf9a; }
-.сегодня-список ul { list-style: none; margin: .5rem 0 0; padding: 0; display: grid; gap: .3rem; max-height: 11rem; overflow-y: auto; }
-.сегодня-список li { display: flex; gap: .5rem; align-items: baseline; font-size: .84rem; cursor: pointer; padding: .15rem .3rem; border-radius: 8px; }
-.сегодня-список li:hover { background: color-mix(in srgb, var(--акцент) 8%, transparent); }
-.сегодня-список li i { flex: none; width: .5rem; height: .5rem; border-radius: 50%; background: #f5a34b; align-self: center; }
-.сегодня-список li.срочно i { background: #ff7a7a; }
-.сегодня-список li small { color: var(--тихий); flex: none; font-size: .74rem; }
 
 /* ===== Окно «Поручения»: два раздела ===== */
-.поручения-разделы { display: flex; gap: .4rem; padding: 0 1rem .4rem; }
-.поручения-разделы button { padding: .35rem .9rem; border-radius: 999px; border: 1px solid var(--рамка); background: transparent; color: var(--тихий); font: inherit; font-size: .85rem; cursor: pointer; }
-.поручения-разделы button[aria-selected="true"] { color: var(--текст); border-color: var(--акцент); background: color-mix(in srgb, var(--акцент) 12%, transparent); }
-.поручения-вкладки button[hidden] { display: none; }
 
 /* Календарь не растягивает строки вместе с колонкой, группы агентов занимают всю ширину */
 .дни { align-content: start; }
-.агенты-группа { align-self: stretch; }
-.агенты-группа-все { right: 4.2rem; }
+
+
 .дни-недели, .дни { grid-template-columns: repeat(7, minmax(0, 1fr)); }
 .день { min-width: 0; }
 
 /* ===== Главная без часов и календаря: чат чуть уже, агенты шире ===== */
 main.главная > .колонка { display: none; }
 main.главная { grid-template-columns: minmax(0, 1.15fr) minmax(32rem, 1fr); grid-template-rows: minmax(0, 1fr); }
-main.главная > .конвейер { grid-column: 2; grid-row: 1; max-height: none; }
+
 main.главная > .чат { grid-column: 1; grid-row: 1; }
 @media (max-width: 62rem) {
   main.главная { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
-  main.главная > .конвейер { grid-column: 1; grid-row: 2; max-height: 26rem; }
+
 }
 @media (max-width: 44rem) {
   main.главная { grid-template-rows: none; }
-  main.главная > .чат, main.главная > .конвейер { grid-row: auto; }
-  main.главная > .конвейер { max-height: none; }
+  main.главная > .чат{ grid-row: auto; }
+
 }
 /* заголовок группы: название слева, счётчик и кнопка «все» не налезают друг на друга */
-.агенты-группа-шапка { padding-right: 5.2rem; gap: .5rem; }
-.агенты-группа-шапка > span:first-of-type { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.агенты-группа-счёт { white-space: nowrap; flex: none; }
-.агенты-группа-все { right: .4rem; }
 
 /* ===== Плитки агентов: длинные имена переносятся, строка статуса у всех на одной высоте ===== */
-.агент-имя { overflow-wrap: anywhere; word-break: normal; hyphens: auto; text-overflow: clip; min-height: 2.3em; line-height: 1.15; font-size: .7rem; }
-.агент-текст { justify-content: flex-start; }
-.агент.спит { opacity: .85; }
-@media (max-width: 44rem) {
-  .агент-имя { font-size: .62rem; -webkit-line-clamp: 4; min-height: 3.45em; }
-}
 
 /* =============================================================================
    ГЕРОИ АГЕНТОВ: сцена в каждой плитке, живые персонажи, эффекты работы
@@ -3296,218 +2950,46 @@ main.главная > .чат { grid-column: 1; grid-row: 1; }
 @keyframes стрелка { from { transform: rotate(-35deg); } to { transform: rotate(40deg); } }
 
 /* --- состояния (плитка .агент или большой кружок в окне агента) --- */
-:is(.агент.работает, .агент-круг.работает) .персонаж { filter: drop-shadow(0 0 9px var(--cg)); }
-:is(.агент.работает, .агент-круг.работает) .персонаж .героя { animation: усердие .55s ease-in-out infinite alternate; }
-:is(.агент.работает, .агент-круг.работает) .персонаж .г-обычно, :is(.агент.работает, .агент-круг.работает) .персонаж .рот { display: none; }
-:is(.агент.работает, .агент-круг.работает) .персонаж .г-скан { display: inline; }
-:is(.агент.работает, .агент-круг.работает) .персонаж .аура { animation-duration: 1.1s; }
-:is(.агент.работает, .агент-круг.работает) .персонаж .рука { animation: стук .32s ease-in-out infinite alternate; }
-:is(.агент.работает, .агент-круг.работает) .персонаж .рука.р2 { animation-delay: -.16s; }
-:is(.агент.работает, .агент-круг.работает) .персонаж .ядро { animation-duration: .6s; }
-:is(.агент.работает, .агент-круг.работает) .персонаж .проп { animation-duration: 1.8s; }
-:is(.агент.работает, .агент-круг.работает) .персонаж .шест { animation-duration: 1.4s; }
-:is(.агент.работает, .агент-круг.работает) .персонаж .радар { animation-duration: 1s; }
-:is(.агент.работает, .агент-круг.работает) .персонаж .весы .балка { animation-duration: .9s; }
-:is(.агент.работает, .агент-круг.работает) .персонаж .штамп, :is(.агент.работает, .агент-круг.работает) .персонаж .след { animation-duration: 1s; }
-:is(.агент.работает, .агент-круг.работает) .персонаж .путь { animation-duration: .5s; }
-:is(.агент.ошибка, .агент-круг.ошибка) .персонаж { filter: drop-shadow(0 0 8px #ff3b3b) saturate(1.2); }
-:is(.агент.ошибка, .агент-круг.ошибка) .персонаж .г-обычно, :is(.агент.ошибка, .агент-круг.ошибка) .персонаж .г-скан { display: none; }
-:is(.агент.ошибка, .агент-круг.ошибка) .персонаж .г-ошибка { display: inline; }
-:is(.агент.ошибка, .агент-круг.ошибка) .персонаж .ядро, :is(.агент.ошибка, .агент-круг.ошибка) .персонаж .маяк { fill: #ff4a4a; }
-.агент.спит .персонаж { filter: saturate(.85) brightness(.9); }
-.агент.спит .персонаж .героя { animation-duration: 7s; }
-.агент.спит .персонаж .глаз { animation: none; transform: scaleY(.1); }
-.агент.спит .персонаж .зз { display: inline; }
-.агент.спит .персонаж .аура { animation-duration: 8s; opacity: .5; }
-.агент.интересен .персонаж, .агент.спит.интересен .персонаж { filter: none; }
-.агент.успех .персонаж .героя { animation: прыжок .7s ease-out; }
-.агент.провал .персонаж .героя { animation: тряска .5s ease; }
+
 @keyframes усердие { from { transform: translateY(0) rotate(-.6deg); } to { transform: translateY(-3.4px) rotate(.6deg); } }
 @keyframes стук { from { transform: translateY(-5px); } to { transform: translateY(3px); } }
 @keyframes прыжок { 30% { transform: translateY(-12px) scale(1.04); } 55% { transform: translateY(0) scale(.97, 1.03); } }
 @keyframes тряска { 20%, 60% { transform: translateX(-3px) skewX(-3deg); } 40%, 80% { transform: translateX(3px) skewX(3deg); } }
 
 /* --- сцена плитки: свет, пол с перспективой, рамка-комета, частицы, табличка --- */
-.агенты-группа-список { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.3rem, 1fr)); gap: .6rem; padding: .2rem .1rem .5rem; }
-.агент { position: relative; isolation: isolate; overflow: hidden; min-height: 11.3rem; padding: .15rem .4rem .5rem; gap: 0; justify-content: flex-start;
-  border-radius: 20px; border: 1px solid color-mix(in srgb, var(--гц) 38%, #1c2030);
-  background: radial-gradient(120% 78% at 50% 0%, color-mix(in srgb, var(--гц) 30%, transparent), transparent 66%), linear-gradient(180deg, #10131c, #06070b);
-  transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .25s ease-out, box-shadow .3s, border-color .3s; }
-.агент:hover, .агент.работает:hover { transform: perspective(700px) translateY(-4px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); border-color: var(--гц);
-  box-shadow: 0 18px 38px -16px var(--гц), 0 0 0 1px color-mix(in srgb, var(--гц) 40%, transparent); background: radial-gradient(120% 78% at 50% 0%, color-mix(in srgb, var(--гц) 42%, transparent), transparent 66%), linear-gradient(180deg, #131724, #07080d); }
-.агент .пол { content: ""; position: absolute; left: -10%; right: -10%; bottom: -6%; height: 46%; z-index: -1; pointer-events: none;
-  background: radial-gradient(60% 55% at 50% 34%, color-mix(in srgb, var(--гц) 55%, transparent), transparent 70%),
-    repeating-linear-gradient(90deg, color-mix(in srgb, var(--гц) 26%, transparent) 0 1px, transparent 1px 15px),
-    repeating-linear-gradient(0deg, color-mix(in srgb, var(--гц) 22%, transparent) 0 1px, transparent 1px 13px);
-  -webkit-mask-image: linear-gradient(0deg, #000 8%, transparent 92%); mask-image: linear-gradient(0deg, #000 8%, transparent 92%);
-  transform: perspective(120px) rotateX(52deg); transform-origin: 50% 100%; }
-.агент .агент-круг { position: relative; width: 100%; height: 7.1rem; display: block; margin-top: .45rem; }
-.агент .агент-кольцо, .агент .агент-значок { display: none; }
-.агент .агент-круг .персонаж { position: absolute; inset: 0; transform: scale(1.04); transform-origin: 50% 70%; }
-.агент .агент-точка { position: absolute; top: .55rem; left: .6rem; width: .5rem; height: .5rem; border-radius: 50%; background: #4a5068; box-shadow: 0 0 0 2px #0a0c12; }
-.агент.работает .агент-точка { background: #3ee08a; box-shadow: 0 0 8px #3ee08a, 0 0 0 2px #0a0c12; animation: маяк 1s ease-in-out infinite; }
-.агент.ошибка .агент-точка { background: #ff4a4a; box-shadow: 0 0 8px #ff4a4a, 0 0 0 2px #0a0c12; }
-.агент .агент-текст { position: relative; z-index: 2; margin-top: auto; padding-top: .25rem; }
-.агент .агент-имя { font-size: .62rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: #fff; min-height: 2.3em; text-align: center;
-  text-shadow: 0 0 10px color-mix(in srgb, var(--гц) 80%, transparent), 0 1px 0 #000; }
-.агент .агент-счёт { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .64rem; color: color-mix(in srgb, var(--гц) 70%, #aab); letter-spacing: .02em; }
-.агент.работает .агент-счёт { color: #7dffb2; text-shadow: 0 0 8px #3ee08a; }
-.агент .агент-записки { top: .4rem; right: .45rem; background: var(--гц); color: #07090f; font-weight: 800; box-shadow: 0 0 10px var(--гц); }
 
 /* работает: бегущая по рамке комета, свечение сцены и поднимающиеся частицы */
-.агент.работает { border-color: var(--гц); animation: none; background: radial-gradient(120% 78% at 50% 0%, color-mix(in srgb, var(--гц) 40%, transparent), transparent 66%), linear-gradient(180deg, #131724, #07080d); box-shadow: 0 0 26px -4px color-mix(in srgb, var(--гц) 70%, transparent), inset 0 0 28px -8px color-mix(in srgb, var(--гц) 60%, transparent); }
+
 .частицы { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; display: none; }
-.агент.работает .частицы { display: block; }
+
 .частицы i { position: absolute; bottom: 18%; left: var(--x); width: var(--r); height: var(--r); border-radius: 50%; background: #fff; opacity: 0;
   box-shadow: 0 0 8px 2px var(--гц), 0 0 2px #fff; animation: взлёт var(--s) ease-out var(--d) infinite; }
 @keyframes взлёт { 0% { opacity: 0; transform: translate(0, 0) scale(.4); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(calc((var(--r) - 4px) * 6), -7.5rem) scale(1.1); } }
-.агент.успех .пол { animation: вспышка-пола .8s ease-out; }
+
 @keyframes вспышка-пола { 0% { filter: brightness(3); } 100% { filter: none; } }
-.агент.спит { opacity: .9; }
-.агент.спит:not(.интересен) { background: radial-gradient(120% 78% at 50% 0%, color-mix(in srgb, var(--гц) 12%, transparent), transparent 66%), linear-gradient(180deg, #0c0e15, #05060a); }
 
 /* большой герой в окне агента */
-.агент-круг.большой.с-героем { width: 6.4rem; height: 6.9rem; }
-.агент-круг.с-героем.большой .агент-кольцо, .агент-круг.с-героем.большой .агент-значок { display: none; }
-.агент-круг.с-героем.большой .персонаж { position: absolute; inset: 0; }
 
 /* живой фон панели агентов: северное сияние за плитками */
-.конвейер { position: relative; overflow: hidden; }
-.конвейер::before { content: ""; position: absolute; inset: -25%; z-index: 0; pointer-events: none; filter: blur(36px); opacity: .9;
-  background: radial-gradient(34% 28% at 18% 22%, rgba(70, 120, 255, .22), transparent 70%), radial-gradient(30% 26% at 82% 64%, rgba(255, 80, 170, .17), transparent 70%), radial-gradient(28% 24% at 40% 88%, rgba(60, 230, 170, .15), transparent 70%);
-  animation: сияние 22s ease-in-out infinite alternate; }
+
+
 @keyframes сияние { 0% { transform: translate(-4%, -3%) rotate(0deg) scale(1); } 100% { transform: translate(5%, 4%) rotate(14deg) scale(1.15); } }
-.конвейер > * { position: relative; z-index: 1; }
-.конвейер > #конвейер-холст { position: absolute; z-index: 2; }
 
-@media (max-width: 44rem) {
-  .агенты-группа-список { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
-  .агент { min-height: 10.6rem; }
-  .агент .агент-круг { height: 6.6rem; }
-}
 @media (prefers-reduced-motion: reduce) {
-  .персонаж *, .частицы i, .конвейер::before { animation: none !important; }
+  .персонаж *, .частицы i{ animation: none !important; }
 }
-.агент.спит:not(.интересен) { opacity: .92; }
-
 
 /* ---------- ОКНО АГЕНТА: сцена героя, фишки, вкладки с иконками, таймлайн ---------- */
-.окно.агент-окно { --гц: var(--акцент); max-width: 52rem; max-height: min(90vh, 50rem); overflow: hidden; border-radius: 22px;
-  border-color: color-mix(in srgb, var(--гц) 45%, var(--рамка)); box-shadow: 0 2rem 5rem rgba(0, 0, 0, .55), 0 0 60px -20px var(--гц); }
-.агент-шапка { position: relative; isolation: isolate; overflow: hidden; padding: 1.1rem 1.3rem 1rem 1.6rem; align-items: center;
-  background: radial-gradient(70% 140% at 12% 0%, color-mix(in srgb, var(--гц) 38%, transparent), transparent 70%),
-    radial-gradient(50% 120% at 100% 100%, color-mix(in srgb, var(--гц) 16%, transparent), transparent 70%), linear-gradient(180deg, #121624, #07080e);
-  border-bottom: 1px solid color-mix(in srgb, var(--гц) 35%, #1c2030); color: #fff; }
-.агент-шапка-пол { position: absolute; z-index: -1; left: -5%; bottom: -2px; width: 34%; height: 60%; pointer-events: none;
-  background: radial-gradient(60% 50% at 50% 40%, color-mix(in srgb, var(--гц) 60%, transparent), transparent 70%),
-    repeating-linear-gradient(90deg, color-mix(in srgb, var(--гц) 30%, transparent) 0 1px, transparent 1px 14px),
-    repeating-linear-gradient(0deg, color-mix(in srgb, var(--гц) 24%, transparent) 0 1px, transparent 1px 12px);
-  -webkit-mask-image: linear-gradient(0deg, #000 5%, transparent 95%); mask-image: linear-gradient(0deg, #000 5%, transparent 95%);
-  transform: perspective(160px) rotateX(55deg); transform-origin: 50% 100%; }
-.агент-шапка-искры { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
-.агент-шапка-искры i { position: absolute; bottom: 8%; width: 3px; height: 3px; border-radius: 50%; background: #fff; opacity: 0;
-  box-shadow: 0 0 8px 2px var(--гц); animation: взлёт-шапки 5s ease-out infinite; }
-.агент-шапка-искры i:nth-child(1) { left: 6%; animation-delay: 0s; } .агент-шапка-искры i:nth-child(2) { left: 14%; animation-delay: 1.3s; animation-duration: 6s; }
-.агент-шапка-искры i:nth-child(3) { left: 22%; animation-delay: 2.4s; } .агент-шапка-искры i:nth-child(4) { left: 30%; animation-delay: .7s; animation-duration: 7s; }
-.агент-шапка-искры i:nth-child(5) { left: 11%; animation-delay: 3.4s; } .агент-шапка-искры i:nth-child(6) { left: 27%; animation-delay: 4.2s; animation-duration: 6s; }
-.агент-шапка-искры i:nth-child(7) { left: 18%; animation-delay: 2s; animation-duration: 8s; }
-@keyframes взлёт-шапки { 0% { opacity: 0; transform: translateY(0) scale(.5); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(14px, -9rem) scale(1.1); } }
-.агент-шапка .агент-заголовок { gap: 1.2rem; min-width: 0; }
-.агент-шапка h2 { font-size: 1.7rem; font-weight: 800; letter-spacing: .02em; text-shadow: 0 0 22px color-mix(in srgb, var(--гц) 75%, transparent); }
-.агент-шапка .агент-что { color: color-mix(in srgb, #fff 62%, var(--гц)); font-size: .92rem; margin-top: .15rem; }
-.агент-круг.большой.с-героем { width: 8.2rem; height: 8.8rem; flex: none; filter: drop-shadow(0 8px 18px color-mix(in srgb, var(--гц) 55%, transparent)); }
-.агент-шапка .агент-уровень { display: flex; flex-wrap: wrap; align-items: stretch; gap: .5rem; margin-top: .75rem; color: #fff; }
-.агент-фишка { display: inline-flex; flex-direction: column; justify-content: center; gap: .05rem; min-width: 4.2rem; padding: .35rem .7rem; border-radius: 12px;
-  background: color-mix(in srgb, var(--гц) 14%, #0b0d15); border: 1px solid color-mix(in srgb, var(--гц) 40%, #20263a); }
-.агент-фишка b { font: 800 1.15rem/1 ui-monospace, "Cascadia Mono", Consolas, monospace; color: #fff; text-shadow: 0 0 10px var(--гц); }
-.агент-фишка small, .агент-опыт-блок small { font-size: .62rem; letter-spacing: .08em; text-transform: uppercase; color: color-mix(in srgb, var(--гц) 55%, #9aa3bd); }
-.агент-фишка.графика { align-items: center; flex-direction: row; gap: .55rem; }
-.агент-фишка.графика .агент-неделя { height: 22px; } .агент-фишка.графика .агент-неделя i { background: color-mix(in srgb, var(--гц) 60%, #fff 10%); }
-.агент-фишка.графика .агент-неделя i.сегодня { background: #fff; box-shadow: 0 0 8px var(--гц); }
-.агент-опыт-блок { display: inline-flex; flex-direction: column; justify-content: center; gap: .3rem; padding: .35rem .7rem; flex: 1; min-width: 8rem; max-width: 14rem;
-  border-radius: 12px; background: color-mix(in srgb, var(--гц) 14%, #0b0d15); border: 1px solid color-mix(in srgb, var(--гц) 40%, #20263a); }
-.агент-шапка .агент-опыт { width: 100%; height: .5rem; background: #0a0c13; box-shadow: inset 0 0 0 1px #20263a; }
-.агент-шапка .агент-опыт span { background: linear-gradient(90deg, var(--гц), #fff); box-shadow: 0 0 10px var(--гц); border-radius: inherit; transition: width .8s cubic-bezier(.2, .8, .2, 1); }
-.агент-шапка .кнопка-значок { align-self: flex-start; color: #fff; background: #ffffff14; border-radius: 50%; }
-.агент-шапка .кнопка-значок:hover { background: color-mix(in srgb, var(--гц) 40%, transparent); }
 
-.агент-вкладки { position: relative; margin: .7rem 1.2rem .15rem; align-self: stretch; display: flex; gap: .3rem; padding: .25rem; border-radius: 14px; overflow-x: auto; scrollbar-width: none;
-  background: color-mix(in srgb, var(--текст) 4%, transparent); border: 1px solid var(--рамка); }
-.агент-вкладки::-webkit-scrollbar { display: none; }
-.агент-вкладки button { flex: 1 1 auto; justify-content: center; border-radius: 10px; padding: .5rem .8rem; white-space: nowrap; transition: background .2s, color .2s, box-shadow .2s, transform .15s; }
-.агент-вкладки button:hover { transform: translateY(-1px); }
-.агент-вкладки button svg { opacity: .8; }
-.агент-вкладки button[aria-selected="true"] { background: linear-gradient(135deg, var(--гц), color-mix(in srgb, var(--гц) 60%, #000)); color: #fff;
-  box-shadow: 0 6px 18px -6px var(--гц), inset 0 1px 0 #ffffff40; text-shadow: 0 1px 0 #0006; }
-.агент-вкладки button[aria-selected="true"] svg { opacity: 1; }
-.агент-окно .агент-тело { padding: .6rem 1.3rem 1.2rem; gap: .9rem; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--гц) 50%, transparent) transparent; animation: тело-вход .28s ease-out; }
+@keyframes взлёт-шапки { 0% { opacity: 0; transform: translateY(0) scale(.5); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(14px, -9rem) scale(1.1); } }
+
 @keyframes тело-вход { from { opacity: 0; transform: translateY(8px); } }
-.агент-окно .агент-поиск { border-radius: 12px; padding: .6rem .9rem; border-color: color-mix(in srgb, var(--гц) 30%, var(--рамка)); transition: box-shadow .2s, border-color .2s; }
-.агент-окно .агент-поиск:focus { outline: none; border-color: var(--гц); box-shadow: 0 0 0 3px color-mix(in srgb, var(--гц) 25%, transparent); }
 
 /* история — таймлайн с линией и светящимися узлами */
-.агент-окно .агент-история { position: relative; gap: .7rem; padding-left: .2rem; }
-.агент-окно .агент-история::before { content: ""; position: absolute; left: calc(.2rem + .85rem); top: .6rem; bottom: .6rem; width: 2px;
-  background: linear-gradient(180deg, var(--гц), transparent); opacity: .35; border-radius: 2px; }
-.агент-окно .агент-история li { position: relative; grid-template-columns: 1.7rem 1fr; gap: .8rem; padding: .7rem .9rem .7rem .7rem; border-radius: 14px; border: 1px solid var(--рамка);
-  background: color-mix(in srgb, var(--текст) 3%, transparent); transition: transform .2s, border-color .2s, box-shadow .2s; animation: тело-вход .3s ease-out backwards; }
-.агент-окно .агент-история li:nth-child(2) { animation-delay: .04s; } .агент-окно .агент-история li:nth-child(3) { animation-delay: .08s; }
-.агент-окно .агент-история li:nth-child(4) { animation-delay: .12s; } .агент-окно .агент-история li:nth-child(n+5) { animation-delay: .16s; }
-.агент-окно .агент-история li:hover { transform: translateX(3px); border-color: color-mix(in srgb, var(--гц) 55%, var(--рамка)); box-shadow: 0 8px 24px -14px var(--гц); }
-.агент-окно .агент-история li.неудача { border-left: 1px solid var(--рамка); border-color: color-mix(in srgb, #ff6b5b 40%, var(--рамка)); }
-.агент-окно .агент-итог-значок { position: relative; z-index: 1; width: 1.7rem; height: 1.7rem; font-size: .9rem; color: #fff; background: var(--гц);
-  box-shadow: 0 0 0 4px var(--панель-итог), 0 0 14px var(--гц); }
-.агент-окно .неудача .агент-итог-значок { background: #ff5a4a; box-shadow: 0 0 0 4px var(--панель-итог), 0 0 14px #ff5a4a; }
-.агент-окно .агент-строка strong { font-size: .95rem; }
-.агент-окно .агент-польза { padding: .1rem .5rem; border-radius: 999px; background: color-mix(in srgb, #f5c451 14%, transparent); border: 1px solid color-mix(in srgb, #f5c451 35%, transparent); font-weight: 700; }
 
 /* общие карточки внутри вкладок */
-.агент-окно .агент-заметки li, .агент-окно .записки li, .агент-окно .версии li, .агент-окно .навыки li { border-radius: 12px; border: 1px solid var(--рамка); transition: border-color .2s, transform .2s; }
-.агент-окно .агент-заметки li:hover, .агент-окно .записки li:hover, .агент-окно .навыки li:hover { border-color: color-mix(in srgb, var(--гц) 50%, var(--рамка)); }
-.агент-окно .записки li.новая { border-left: 3px solid var(--гц); }
-.агент-окно .записки li small { color: var(--гц); }
-.агент-окно .агент-группа h3, .агент-окно .агент-ревизия h3 { color: color-mix(in srgb, var(--гц) 65%, var(--тихий)); }
-.агент-окно .кнопка.главная { background: linear-gradient(135deg, var(--гц), color-mix(in srgb, var(--гц) 60%, #000)); border-color: transparent; color: #fff; }
-.агент-окно .агент-учёба { border-radius: 14px; border-color: color-mix(in srgb, var(--гц) 30%, var(--рамка)); background: color-mix(in srgb, var(--гц) 5%, transparent); }
-.агент-окно .роль-подсказка { border-color: color-mix(in srgb, var(--гц) 40%, var(--рамка)); }
-
-@media (max-width: 40rem) {
-  .окно.агент-окно { border-radius: 16px; max-height: 94vh; }
-  .агент-шапка { padding: .9rem .8rem .8rem; }
-  .агент-шапка .агент-заголовок { gap: .7rem; }
-  .агент-круг.большой.с-героем { width: 5.4rem; height: 5.9rem; }
-  .агент-шапка h2 { font-size: 1.25rem; }
-  .агент-фишка { min-width: 3.4rem; padding: .3rem .5rem; }
-  .агент-вкладки { margin: .5rem .6rem .1rem; }
-  .агент-вкладки button { padding: .45rem .6rem; }
-  .агент-вкладки button span { display: none; }
-  .агент-вкладки button[aria-selected="true"] span { display: inline; }
-  .агент-окно .агент-тело { padding: .5rem .8rem 1rem; }
-}
-@media (prefers-reduced-motion: reduce) { .агент-шапка-искры i, .агент-окно .агент-тело, .агент-окно .агент-история li { animation: none; } }
-.агент-шапка { flex: none; }
-@media (max-width: 40rem) {
-  .агент-шапка { flex-wrap: nowrap; align-items: flex-start; }
-  .агент-фишка.графика { display: none; }
-  .агент-опыт-блок { flex: 1 1 100%; max-width: none; }
-  .агент-шапка .агент-что { font-size: .8rem; }
-}
-
 
 /* ---- панель агентов без полосы прокрутки: плитки подгоняются под размер (agents.js → подогнать) ---- */
-.конвейер-лента { overflow-y: auto; scrollbar-width: none; -ms-overflow-style: none; padding-right: 0; }
-.конвейер-лента::-webkit-scrollbar { display: none; }
-.конвейер-лента[style*="--кол"] .агенты-группа-список { grid-template-columns: repeat(var(--кол), minmax(0, 1fr)); gap: .5rem; padding: .1rem 0 .15rem; }
-.конвейер-лента[style*="--вп"] .агент { min-height: 0; height: var(--вп); padding: .1rem .3rem .4rem; border-radius: 16px; }
-.конвейер-лента[style*="--вп"] .агент .агент-круг { height: calc(var(--вп) - 3.9rem); margin-top: .3rem; }
-.конвейер-лента[style*="--вп"] .агент .агент-имя { min-height: 2.1em; }
-.конвейер-лента[data-тесно="средне"] .агент .агент-имя { font-size: .58rem; letter-spacing: .04em; }
-.конвейер-лента[data-тесно="средне"] .агент .агент-круг { height: calc(var(--вп) - 3.5rem); }
-.конвейер-лента[data-тесно="да"] .агент .агент-счёт { display: none; }
-.конвейер-лента[data-тесно="да"] .агент .агент-имя { font-size: .54rem; letter-spacing: .02em; min-height: 2.2em; }
-.конвейер-лента[data-тесно="да"] .агент .агент-круг { height: calc(var(--вп) - 2.7rem); margin-top: .2rem; }
-.конвейер-лента[data-тесно="да"] .агент .агент-точка { top: .4rem; left: .45rem; width: .38rem; height: .38rem; }
-.конвейер-лента[data-тесно] .агенты-группа-шапка { margin-top: .25rem; padding-top: .15rem; padding-bottom: .15rem; }
 
 /* =============================================================================
    «РАБОТА» В НОВОМ СТИЛЕ: круглые формы, цвет раздела, свечение, плавающие строки
@@ -3627,17 +3109,6 @@ main.главная > .чат { grid-column: 1; grid-row: 1; }
 .работа-меню { padding: .9rem .55rem; }
 
 /* ---- кабинеты: вкладки над плитками ---- */
-.агенты-группа[hidden] { display: none; }
-.кабинеты-вкладки { display: flex; gap: .35rem; padding: .15rem .1rem .55rem; overflow-x: auto; scrollbar-width: none; flex: none; }
-.кабинеты-вкладки::-webkit-scrollbar { display: none; }
-.кабинеты-вкладки button { --кц: var(--акцент); flex: none; display: inline-flex; align-items: center; gap: .4rem; font: inherit; font-size: .78rem; font-weight: 600; letter-spacing: .02em;
-  padding: .38rem .8rem; border-radius: 999px; cursor: pointer; color: color-mix(in srgb, var(--текст) 75%, transparent);
-  background: color-mix(in srgb, var(--кц) 7%, #0b0d14); border: 1px solid color-mix(in srgb, var(--кц) 26%, #1d2232); transition: transform .15s, box-shadow .25s, background .2s, color .2s; }
-.кабинеты-вкладки button:hover { transform: translateY(-1px); border-color: var(--кц); }
-.кабинеты-вкладки .кб-точка { width: .5rem; height: .5rem; border-radius: 50%; background: var(--кц); box-shadow: 0 0 8px var(--кц); }
-.кабинеты-вкладки small { font: 700 .66rem ui-monospace, Consolas, monospace; opacity: .7; }
-.кабинеты-вкладки button[aria-selected="true"] { color: #fff; background: linear-gradient(135deg, color-mix(in srgb, var(--кц) 80%, #000), color-mix(in srgb, var(--кц) 40%, #000));
-  border-color: var(--кц); box-shadow: 0 8px 20px -10px var(--кц), inset 0 1px 0 #ffffff30; }
 
 /* ---- схема подчинения ---- */
 .окно.схема-окно { max-width: 76rem; width: 96vw; max-height: 92vh; border-radius: 26px; overflow: hidden; display: flex; flex-direction: column; border-color: #2a3150; box-shadow: 0 2rem 5rem rgba(0, 0, 0, .6); }
@@ -3676,158 +3147,42 @@ main.главная > .чат { grid-column: 1; grid-row: 1; }
 
 /* ===== ОДНА СТРАНИЦА: герои свободно стоят на подставках кабинетов, без плиток ===== */
 main.главная { grid-template-columns: minmax(0, 1fr) minmax(16rem, 21rem); }
-.конвейер-лента { --яч: 110px; overflow-x: hidden; }
-.конвейер-лента[style*="--кол"] .агенты-группа-список { display: flex; }
-.агенты-ряд { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem .9rem; align-items: stretch; padding: .3rem .2rem .5rem; }
-.агенты-ряд[data-режим="один"] { grid-template-columns: 1fr; }
-.агенты-ряд[data-режим="все"] .зона[data-кабинет="бухгалтерия"] { grid-row: span 3; }
-@media (min-width: 1700px) { .агенты-ряд[data-режим="все"] { grid-template-columns: 1.3fr 1fr 1fr; } .агенты-ряд[data-режим="все"] .зона[data-кабинет="бухгалтерия"] { grid-row: span 2; } }
-.зона { --гц: #6aa9ff; position: relative; border-radius: 22px; padding: .35rem .6rem .6rem;
-  background: radial-gradient(120% 90% at 50% 100%, color-mix(in srgb, var(--гц) 16%, transparent), transparent 70%);
-  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--гц) 45%, transparent), 0 14px 30px -22px var(--гц); }
-.зона[hidden] { display: none; }
-.зона.идёт { box-shadow: inset 0 -1px 0 var(--гц), 0 14px 34px -18px var(--гц); }
-.зона-шапка { display: flex; align-items: center; gap: .45rem; margin-bottom: .1rem; }
-.зона-шапка h3 { margin: 0; font-size: .74rem; letter-spacing: .14em; text-transform: uppercase; color: var(--гц); font-weight: 700; }
-.зона-значок { width: .55rem; height: .55rem; border-radius: 50%; background: var(--гц); box-shadow: 0 0 10px var(--гц); }
-.зона-счёт { margin-left: auto; font: .66rem ui-monospace, Consolas, monospace; color: var(--тихий); }
-.зона-тело { display: flex; flex-wrap: wrap; gap: .1rem .9rem; align-items: flex-end; }
-.зона .агенты-группа { display: flex; flex-direction: column; flex: 0 1 auto; min-width: 0; }
-.зона .агенты-группа-шапка { margin: 0; padding: .1rem .2rem; cursor: default; font-size: .58rem; letter-spacing: .12em; color: var(--тихий); opacity: .85; pointer-events: none; }
-.зона .агенты-группа-шапка::before, .зона .агенты-группа-шапка button, .зона .агенты-группа-шапка .активные { display: none; }
-.зона .агенты-группа-список { display: flex !important; flex-wrap: nowrap; gap: .1rem; padding: 0 !important; }
-.зона .агент { flex: none; width: var(--яч); min-height: 0; height: auto; padding: 0 0 .1rem; border: 0; background: none; box-shadow: none; border-radius: 0; position: relative; overflow: visible; }
-.зона .агент::before, .зона .агент::after { display: none; }
-.зона .агент .агент-круг { width: var(--яч); height: calc(var(--яч) * 1.02); margin: 0; }
-.зона .агент .агент-имя { display: block; min-height: 0; margin-top: -.1rem; text-align: center; font-size: clamp(.5rem, calc(var(--яч) * .09), .72rem); letter-spacing: .03em; line-height: 1.1; text-shadow: 0 0 10px color-mix(in srgb, var(--гц) 70%, transparent); }
-.зона .агент .агент-текст > :not(.агент-имя) { display: none; }
-.конвейер-лента[data-размер="крупно"] .зона .агент .агент-текст .агент-последнее { display: block; text-align: center; font-size: .56rem; opacity: .7; }
-.зона .агент .пол { position: absolute; left: 12%; right: 12%; bottom: 1.35em; height: 14%; top: auto; border-radius: 50%;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--гц) 55%, transparent), transparent); filter: blur(1px); opacity: .8; }
-.зона .агент.работает .пол { opacity: 1; animation: пол-пульс 1.6s ease-in-out infinite; }
-.зона .агент.спит { opacity: .62; filter: saturate(.6); }
-.зона .агент:hover, .зона .агент:focus-visible { z-index: 5; outline: none; transform: translateY(-3px) scale(1.06); transition: transform .18s; }
-.зона .агент-уровень-значок { position: absolute; right: 14%; top: 8%; min-width: 1.15rem; height: 1.15rem; padding: 0 .25rem; display: grid; place-items: center;
-  border-radius: 999px; font: 700 .6rem ui-monospace, Consolas, monospace; color: #0a0f1a; background: var(--гц); box-shadow: 0 0 8px var(--гц); }
-.конвейер-лента[data-размер="мелко"] .агент-уровень-значок { display: none; }
+
 @keyframes пол-пульс { 50% { transform: scaleX(1.12); opacity: .7; } }
 @media (max-width: 62rem) {
   main.главная { grid-template-columns: 1fr; }
-  .агенты-ряд, .агенты-ряд[data-режим="все"] { grid-template-columns: 1fr; }
-  .агенты-ряд[data-режим="все"] .зона[data-кабинет="бухгалтерия"] { grid-row: auto; }
-  .зона-тело { flex-wrap: wrap; }
+
 }
-@media (prefers-reduced-motion: reduce) { .зона .агент.работает .пол { animation: none; } }
+
 /* корректировка: чат узкий слева, агенты занимают остальное */
 main.главная { grid-template-columns: minmax(17rem, 21rem) minmax(0, 1fr) !important; }
-.зона .агенты-группа-список { flex-direction: row !important; grid-template-columns: none !important; }
-.зона .агенты-группа-все { display: none !important; }
-.зона .агенты-группа-счёт { display: none; }
-.зона .агенты-группа-шапка { justify-content: flex-start; }
-.зона .агент .агент-круг { aspect-ratio: auto; }
-.конвейер-лента[data-размер] { overflow-y: hidden; }
-@media (max-width: 62rem) { main.главная { grid-template-columns: 1fr !important; } .конвейер-лента[data-размер] { overflow-y: auto; } }
+
+@media (max-width: 62rem) { main.главная { grid-template-columns: 1fr !important; }  }
 /* герои теснее: ячейка уже спрайта, спрайт переливается за края, фон убран */
-.зона .агент { width: calc(var(--яч) * .72); }
-.зона .агент .агент-круг { width: var(--яч); margin: 0 calc(var(--яч) * -.14); background: none !important; border: 0; box-shadow: none; overflow: visible; }
-.зона .агент .агент-имя { white-space: nowrap; margin-inline: calc(var(--яч) * -.1); }
-.зона .агент .пол { left: -2%; right: -2%; }
-.зона .агенты-группа-шапка { white-space: nowrap; }
-.зона .агенты-группа-список { gap: 0 !important; }
-.агенты-ряд[data-режим="все"] .зона[data-кабинет="бухгалтерия"] { grid-row: auto !important; }
-.агенты-ряд[data-режим="все"] { align-content: start; }
-.зона { align-self: stretch; }
-.зона .агент, .зона .агент:hover, .зона .агент.работает, .зона .агент.спит { background: none !important; box-shadow: none !important; border: 0 !important; }
-.зона .агент > span:first-child, .зона .агент .агент-круг { background: none !important; box-shadow: none !important; }
 
 /* ===== ПЛАН ОФИСА: кабинеты — комнаты со стенами, дверью и окнами; отделы — ковры; сотрудники — за столами ===== */
-.зона { border-radius: 10px; padding: .55rem .7rem .8rem; border: 3px solid color-mix(in srgb, var(--гц) 38%, #232a35);
-  background:
-    repeating-linear-gradient(0deg, rgba(255,255,255,.028) 0 1px, transparent 1px 26px),
-    repeating-linear-gradient(90deg, rgba(255,255,255,.028) 0 1px, transparent 1px 26px),
-    linear-gradient(180deg, color-mix(in srgb, var(--гц) 8%, #0e121a), #0a0d13);
-  box-shadow: inset 0 0 46px color-mix(in srgb, var(--гц) 12%, transparent), 0 10px 26px -18px var(--гц); }
-.зона.идёт { box-shadow: inset 0 0 52px color-mix(in srgb, var(--гц) 20%, transparent), 0 12px 30px -14px var(--гц); }
-.зона::before { content: ""; position: absolute; left: 12%; right: 12%; top: -3px; height: 3px; border-radius: 2px;
-  background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--гц) 75%, #fff) 0 22px, transparent 22px 34px); opacity: .55; }
-.зона::after { content: ""; position: absolute; left: calc(50% - 26px); bottom: -3px; width: 52px; height: 3px; background: #0a0d13; box-shadow: 0 0 10px var(--гц); }
-.зона-шапка { padding: .15rem .1rem .35rem; margin-bottom: .2rem; border-bottom: 1px dashed color-mix(in srgb, var(--гц) 30%, transparent); }
-.зона-тело { gap: .55rem .8rem; }
-.зона .агенты-группа { padding: .2rem .45rem .15rem; border-radius: 8px; background: color-mix(in srgb, var(--гц) 7%, rgba(255,255,255,.015)); border: 1px dashed color-mix(in srgb, var(--гц) 26%, transparent); }
-.зона .агенты-группа-шапка { padding: .05rem .1rem .15rem; }
-.зона .агенты-группа-список { gap: .25rem !important; }
+
 /* стол перед сотрудником */
-.зона .агент::after { display: block !important; content: ""; position: absolute; z-index: 3; left: 4%; right: 4%; bottom: 1.5em; height: calc(var(--яч) * .2);
-  border-radius: 4px 4px 7px 7px; background: linear-gradient(180deg, #6b5238, #3c2d1f); border-top: 2px solid color-mix(in srgb, var(--гц) 55%, #9a7a54);
-  box-shadow: 0 5px 8px rgba(0,0,0,.5); transition: box-shadow .3s, border-color .3s; }
-.зона .агент.рук::after { left: -4%; right: -4%; border-top-color: #f2c14e; }
-.зона .агент.работает::after { border-top-color: var(--гц); box-shadow: 0 -6px 16px color-mix(in srgb, var(--гц) 70%, transparent), 0 5px 8px rgba(0,0,0,.5); }
-.зона .агент .пол { display: none; }
-.зона .агент .агент-круг { z-index: 2; transition: transform 1.5s ease-in-out; }
-.зона .агент .агент-текст { position: relative; z-index: 4; }
-.зона .агент.идёт-в .агент-круг { z-index: 6; transform: translate(var(--dx), var(--dy)); animation: шаг .45s ease-in-out 3 1.5s; }
-.зона .агент.идёт-в { z-index: 6; }
+
 @keyframes шаг { 50% { translate: 0 -4px; } }
-@media (prefers-reduced-motion: reduce) { .зона .агент.идёт-в .агент-круг { transform: none; animation: none; } }
-@media (min-width: 1700px) {
-  .агенты-ряд[data-режим="все"] .зона[data-кабинет="бухгалтерия"] { grid-area: 1 / 1 / 3 / 2 !important; }
-  .агенты-ряд[data-режим="все"] .зона[data-кабинет="механик"] { grid-area: 1 / 2 / 3 / 3; }
-  .агенты-ряд[data-режим="все"] .зона[data-кабинет="экономисты"] { grid-area: 1 / 3 / 2 / 4; }
-  .агенты-ряд[data-режим="все"] .зона[data-кабинет="штаб"] { grid-area: 2 / 3 / 3 / 4; }
-}
-.зона .агент::after { top: auto !important; padding: 0 !important; mask: none !important; -webkit-mask: none !important; opacity: 1 !important; inset-block-start: auto; }
-.зона .агент::after { left: 16% !important; right: 16% !important; height: calc(var(--яч) * .12) !important; bottom: 1.7em !important; opacity: .95 !important; }
-.зона .агент.рук::after { left: 8% !important; right: 8% !important; }
-.зона .агент-уровень-значок { top: auto; bottom: 2.1em; right: 6%; z-index: 5; min-width: 1rem; height: 1rem; font-size: .54rem; }
-.конвейер-лента[data-размер] { overflow-y: auto; }
 
 /* ===== правки: чат шире, герои скромнее, пять кабинетов ===== */
 main.главная { grid-template-columns: minmax(28rem, min(56rem, 40vw)) minmax(0, 1fr) !important; }
 @media (max-width: 62rem) { main.главная { grid-template-columns: 1fr !important; } }
-.агенты-ряд[data-режим="все"] .зона { grid-area: auto !important; }
-.агенты-ряд[data-режим="все"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-@media (min-width: 1700px) { .агенты-ряд[data-режим="все"] { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.зона .агент .агент-имя { white-space: normal; max-width: calc(var(--яч) * .95); margin-inline: auto; overflow-wrap: anywhere; }
-.зона .агент { vertical-align: top; }
-.зона .агент .агент-текст { display: block !important; position: relative; z-index: 4; padding: 0; margin: 0; }
-.зона .агент .агент-имя { font-size: clamp(.58rem, calc(var(--яч) * .105), .78rem) !important; font-weight: 600; color: #e9edf7; }
-.зона .агент .агент-текст, .зона .агент .агент-имя { height: auto !important; max-height: none !important; min-height: 1.2em !important; overflow: visible !important; display: block !important; }
-.зона .агент .агент-имя { line-height: 1.15; text-align: center; -webkit-line-clamp: unset !important; opacity: 1 !important; }
-.конвейер-лента[data-размер="мелко"] .агент-уровень-значок { display: grid; }
-.зона .агент .агент-текст > .агент-строка-имени { display: flex !important; justify-content: center; align-items: center; gap: .2rem; }
-.зона .агент .агент-текст > .агент-счёт, .зона .агент .агент-текст > .агент-последнее { display: none !important; }
-.зона .агент .агент-строка-имени > :not(.агент-имя) { display: none; }
+
 /* имена: обычным регистром, без переносов по буквам, под столом */
-.зона .агент { width: calc(var(--яч) * .92); }
-.зона .агент .агент-круг { margin: 0 calc(var(--яч) * -.04); }
-.зона .агент .агент-имя { text-transform: none !important; letter-spacing: 0 !important; hyphens: none !important; overflow-wrap: normal !important; word-break: normal !important;
-  font-weight: 600; font-size: clamp(.56rem, calc(var(--яч) * .1), .72rem) !important; line-height: 1.12; max-width: none; margin: .3em 0 0 !important; min-height: 2.3em !important; -webkit-line-clamp: 3; display: -webkit-box !important; -webkit-box-orient: vertical; overflow: hidden !important; }
-.зона .агент .частицы { display: none !important; }
-.зона .агент::after { bottom: 2.35rem !important; }
-.зона .агент .агент-круг { margin-bottom: .1rem; }
-.зона .агент-уровень-значок { bottom: auto !important; top: 4%; right: 2%; }
-.зона .агент .агент-имя { margin-top: .5rem !important; position: relative; z-index: 5; text-shadow: 0 1px 3px #000, 0 0 8px #000; }
-.зона .агент.работает .агент-имя { color: var(--гц); }
-.зона .агент::after { bottom: 2.75rem !important; }
 
 /* ===== герои сверху ===== */
 .персонаж .кольцо { transform-box: fill-box; transform-origin: center; animation: крутить 9s linear infinite; }
 .персонаж .голова-героя { transform-origin: 60px 80px; }
 .персонаж .рукав { transition: stroke .2s; }
-.зона .агент .агент-круг { height: calc(var(--яч) * 1.08); }
-.зона .агент.спит { opacity: .86 !important; filter: saturate(.85) !important; }
+
+
 .персонаж .блеск { transition: opacity .2s; }
-.агент.работает .персонаж .блеск, .агент-круг.работает .персонаж .блеск { opacity: .6; }
+
 
 /* ===== АГЕНТЫ КАК МОЗГ: граф вместо списка кабинетов ===== */
-#агенты-граф, #агенты-граф-фон { display: none; }
-.конвейер-лента.режим-граф { position: relative; overflow: hidden !important; min-height: 440px; padding: 0 !important; }
-.конвейер-лента.режим-граф :is(#агенты-граф, #агенты-граф-фон) { display: block; position: absolute; inset: 0; width: 100%; height: 100%; cursor: default; touch-action: none; border-radius: 12px; }
-#агенты-граф-фон { background: radial-gradient(circle at 50% 50%, #0c1d27 0, #06111a 55%, #04090e 100%); pointer-events: none; }
-.конвейер-лента.режим-граф .агенты-ряд, .конвейер-лента.режим-граф #конвейер-холст { display: none !important; }
-.агенты-граф-подсказка { position: absolute; left: 0; top: 0; z-index: 5; width: 244px; padding: .55rem .7rem; border-radius: 10px; pointer-events: none;
-  background: rgba(8, 12, 22, .94); border: 1px solid rgba(140, 170, 220, .35); box-shadow: 0 10px 28px -10px #000; display: grid; gap: .15rem; font-size: .76rem; color: #e6ecf8; }
-.агенты-граф-подсказка[hidden] { display: none; }
+
 .журнал-решений { position: absolute; right: 12px; top: 12px; z-index: 6; width: min(380px, calc(100% - 24px)); max-height: calc(100% - 24px); overflow: auto;
   padding: .7rem .8rem; border-radius: 12px; background: rgba(8, 12, 22, .94); border: 1px solid rgba(120, 150, 200, .3); font-size: .78rem; }
 .журнал-решений[hidden] { display: none; }
@@ -3838,9 +3193,7 @@ main.главная { grid-template-columns: minmax(28rem, min(56rem, 40vw)) min
 .журнал-решений .статус { display: inline-block; margin-right: .4rem; padding: 0 .4rem; border-radius: 999px; font-size: .7rem; border: 1px solid currentColor; }
 .журнал-решений .статус-принято { color: #4ade80; } .журнал-решений .статус-исправлено, .журнал-решений .статус-не-вышло { color: #ff7b7b; }
 .журнал-решений .статус-нет-данных { color: #f5c451; } .журнал-решений .статус-в-работе { color: #58c4ff; } .журнал-решений .статус-остановлено { color: #9aa4b8; }
-.агенты-граф-подсказка b { font-size: .86rem; }
-.агенты-граф-подсказка small { color: #8fa0c0; }
-.агенты-граф-подсказка em { color: #b7c4de; font-style: normal; font-size: .7rem; line-height: 1.3; }
+
 .журнал-решений .ссылка { margin: .35rem .4rem 0 0; font-size: .74rem; border: 1px solid rgba(120, 150, 200, .35); border-radius: 999px; padding: .15rem .65rem; background: transparent; color: #cfe0ff; cursor: pointer; }
 .журнал-решений .ссылка:hover:not([disabled]) { border-color: #58c4ff; }
 .журнал-решений .ссылка[disabled] { opacity: .5; cursor: default; }
@@ -3895,24 +3248,8 @@ main.главная { grid-template-columns: minmax(28rem, min(56rem, 40vw)) min
 /* =============================================================================
    СЛОИ ГЛАВНОЙ: «Мозги» живут поверх круга агентов
    ============================================================================= */
-.слои-главной { display: inline-flex; gap: .15rem; padding: .15rem; border-radius: 999px; border: 1px solid var(--рамка);
-  background: color-mix(in srgb, var(--панель) 70%, transparent); }
-.слои-главной button { border: 0; background: none; color: var(--тихий); font: inherit; font-size: .8rem; padding: .25rem .65rem; border-radius: 999px; cursor: pointer;
-  transition: background .2s, color .2s; white-space: nowrap; }
-.слои-главной button:hover { color: var(--текст); }
-.слои-главной button[aria-selected="true"] { background: color-mix(in srgb, var(--акцент) 22%, transparent); color: var(--текст); font-weight: 600; }
-.конвейер-лента > .мозги { position: absolute; inset: 0; z-index: 6; flex: none; height: auto; border-radius: 12px; background-color: #060910; }
-.конвейер-лента > .мозги[hidden] { display: none; }
-.конвейер-лента > .мозги .мозги-верх { top: .5rem; left: .6rem; }
-.конвейер-лента > .мозги .мозги-вкладки { display: none; }          /* вкладки заменил переключатель слоёв в шапке */
-.конвейер-лента > .мозги .мозги-панель { top: 2.6rem; bottom: .5rem; right: .5rem; width: min(19rem, calc(100% - 1rem)); }
-@media (max-width: 44rem) { .слои-главной { order: 5; width: 100%; justify-content: space-between; } .слои-главной button { flex: 1; padding: .3rem .2rem; } }
-.конвейер-лента > .мозги .мозги-список { padding: 3rem .9rem 1.5rem; }
-.конвейер-лента > .мозги .мозги-список::before { display: none; }
-.конвейер-лента > .мозги .список-сводка { grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); align-items: start; }
-.конвейер-лента > .мозги .список-шапка { gap: .5rem; }
-.конвейер-лента > .мозги .список-поиск { min-width: 0; flex: 1 1 10rem; }
-.конвейер-лента > .мозги .список-сводка .список-карта:last-child { max-height: 10.5rem; overflow-y: auto; }
+
+          /* вкладки заменил переключатель слоёв в шапке */
 
 /* ===== Центр: вкладки Журнал · Обмен · Поручения · Доска · Схема и боковая панель справа ===== */
 .центр-вкладки {
@@ -3966,40 +3303,25 @@ main.главная { grid-template-columns: minmax(28rem, min(56rem, 40vw)) min
 
 /* душа в боковой панели Центра */
 .центр-окно.центр-душа > .окно { max-width: min(30rem, 100vw); }
-.душа-окно .душа-панель { flex: 1 1 auto; min-height: 0; border-left: 0; background: transparent; backdrop-filter: none; padding-top: .25rem; animation: none; opacity: 1; transform: none; }
+
 
 /* ===== «Второй мозг»: душа в центре, кластеры знаний, агенты читают точки ===== */
-.конвейер-лента > .мозг2 { position: absolute; inset: 0; z-index: 4; overflow: hidden; border-radius: 14px;
-  background: radial-gradient(ellipse at 50% 50%, #0b1424 0%, #060a14 75%); }
-.конвейер-лента > .мозг2[hidden] { display: none; }
-.мозг2 canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; }
-.мозг2-панель { position: absolute; top: .6rem; left: .6rem; display: flex; flex-wrap: wrap; gap: .4rem; z-index: 2; }
-.мозг2-панель button, .мозг2-раскладка button { border: 1px solid var(--рамка); background: color-mix(in srgb, var(--панель-итог) 82%, transparent);
-  color: var(--тихий); font: inherit; font-size: .78rem; padding: .28rem .7rem; border-radius: 999px; cursor: pointer; min-height: 1.9rem; }
-.мозг2-панель button:hover { color: var(--текст); }
-.мозг2-раскладка { display: inline-flex; gap: .15rem; padding: .12rem; border-radius: 999px; border: 1px solid var(--рамка); }
-.мозг2-раскладка button { border: 0; background: none; }
-.мозг2-раскладка button[aria-pressed="true"] { background: #cfe3ff; color: #08101f; font-weight: 600; }
-#мозг2-читают[aria-pressed="true"] { color: #8fe3c0; border-color: rgba(100, 220, 170, .5); }
-.мозг2-инфо { position: absolute; left: .8rem; bottom: .6rem; right: .8rem; font: .72rem ui-monospace, Consolas, monospace; color: rgba(170, 195, 235, .75); pointer-events: none; z-index: 2; }
-.мозг2 .агенты-граф-подсказка { z-index: 3; }
-@media (max-width: 40rem) { .мозг2-панель button, .мозг2-раскладка button { font-size: .72rem; padding: .25rem .55rem; } }
-.мозг2-инфо { text-shadow: 0 0 6px #060a14, 0 0 3px #060a14; }
 
 /* ===== Оформление как в «Командном центре»: бирюзовый акцент, моноширинный текст, тёмно-бирюзовый фон ===== */
-.конвейер, .конвейер-шапка h2, .центр-вкладки, .слои-главной, .мозг2-панель, .мозг2-инфо, .кабинеты-вкладки {
+ .центр-вкладки{
   font-family: "JetBrains Mono", "IBM Plex Mono", "SF Mono", ui-monospace, Consolas, "Courier New", monospace;
 }
-.конвейер { border-color: #14323a; background: linear-gradient(180deg, #0a1820, #070f15); }
-.конвейер-шапка { border-bottom-color: #14323a; }
-.конвейер-шапка h2 { letter-spacing: .22em; color: #7fb8b0; }
-.конвейер-шапка h2::before { content: ""; display: inline-block; width: .42rem; height: .42rem; border-radius: 50%; background: #3ee0b8; margin-right: .5rem; box-shadow: 0 0 8px #3ee0b8; vertical-align: .08em; }
-.слои-главной button[aria-selected="true"], .центр-вкладки button.активна, .мозг2-раскладка button[aria-pressed="true"] { background: #3ee0b8; color: #04120f; font-weight: 700; }
-.слои-главной, .центр-вкладки, .мозг2-раскладка { border-color: #1b3f47; }
-.слои-главной button, .центр-вкладки button, .мозг2-панель button { letter-spacing: .02em; }
-.конвейер-лента > .мозг2 { background: radial-gradient(ellipse at 50% 50%, #0c1d27 0%, #06111a 58%, #04090e 100%); border: 1px solid #14323a; }
-.мозг2-инфо { color: #6fb7ad; letter-spacing: .06em; text-transform: uppercase; font-size: .66rem; }
-.мозг2-инфо::before { content: ""; display: inline-block; width: .4rem; height: .4rem; border-radius: 50%; background: #3ee0b8; margin-right: .45rem; box-shadow: 0 0 8px #3ee0b8; }
-#мозг2-читают[aria-pressed="true"] { color: #3ee0b8; border-color: rgba(62, 224, 184, .5); }
-.кабинеты-вкладки button { font-size: .72rem; }
-.агенты-граф-подсказка { font-family: "JetBrains Mono", "IBM Plex Mono", ui-monospace, Consolas, monospace; background: rgba(5, 14, 20, .96); border-color: rgba(62, 224, 184, .3); font-size: .7rem; }
+
+ .центр-вкладки button.активна{ background: #3ee0b8; color: #04120f; font-weight: 700; }
+ .центр-вкладки{ border-color: #1b3f47; }
+ .центр-вкладки button{ letter-spacing: .02em; }
+
+/* Главная без конвейера: чат и самостоятельная карта памяти. */
+.память-панель { min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.память-шапка { padding: .65rem 1rem; }
+.память-шапка h2 { margin: 0; }
+.память-область { flex: 1 1 auto; min-height: min(520px, 65vh); position: relative; }
+.память-область > .мозги { position: absolute; inset: 0; height: auto; min-height: 0; }
+@media (max-width: 62rem) {
+  .память-область { min-height: 430px; }
+}

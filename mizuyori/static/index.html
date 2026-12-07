@@ -74,13 +74,6 @@
         <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>
       </button>
     </div>
-    <div class="итоги-дня" id="сегодня" hidden>
-      <div class="ждёт-вас" id="ждёт-вас" hidden></div>
-      <details class="сегодня-список" id="сегодня-список">
-        <summary id="сегодня-итог"></summary>
-        <ul id="сегодня-замечания"></ul>
-      </details>
-    </div>
     <div class="сообщения" id="чат-сообщения" aria-live="polite"></div>
     <form class="чат-ввод" id="чат-форма">
       <button class="кнопка-значок" id="чат-скрепка" type="button" aria-label="Прикрепить файл" title="Прикрепить смету (PDF, Excel, Word, фото)">
@@ -94,52 +87,13 @@
     </form>
   </section>
 
-  <!-- Справа: агенты — сверху вниз по ходу работы -->
-  <aside class="панель конвейер" aria-label="Агенты">
-    <div class="конвейер-шапка">
-      <h2>Агенты</h2>
-      <span class="агенты-пульс" id="агенты-пульс" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-      <span class="агенты-итог" id="агенты-итог">—</span>
-      <button class="ссылка" id="агенты-вид" type="button" hidden>Кабинеты</button>
-      <span class="слои-главной" id="слои-главной" role="tablist" aria-label="Слой визуализации">
-        <button type="button" role="tab" data-слой="круг" aria-selected="true" title="Агенты кругом: кто работает и что передаёт">◎ Агенты</button>
-        <button type="button" role="tab" data-слой="орбиты" aria-selected="false" title="Кабинеты отдельными кольцами вокруг ядра">◉ Орбиты</button>
-        <button type="button" role="tab" data-слой="список" aria-selected="false" title="Список агентов: уровни, рост, умения">☰ Список</button>
-      </span>
-      <button class="ссылка" id="агенты-журнал-кнопка" type="button" title="Журнал решений: кто отвечал, на чём основан ответ, чем кончилось">Журнал</button>
-      <button class="ссылка" id="агенты-схема" type="button">Схема</button>
-      <button class="ссылка" id="агенты-обмен" type="button">Обмен</button>
-      <button class="ссылка" id="агенты-поручения" type="button">Поручения <span class="счётчик" id="поручения-счёт" hidden></span></button>
-      <button class="ссылка" id="агенты-доска" type="button">Доска <span class="счётчик" id="доска-счёт" hidden></span></button>
-    </div>
-    <div class="кабинеты-вкладки" id="кабинеты-вкладки" role="tablist" aria-label="Кабинеты"></div>
-    <div class="конвейер-лента">
-      <canvas id="агенты-граф" aria-label="Агенты графом"></canvas>
-      <div class="агенты-граф-подсказка" id="агенты-граф-подсказка" hidden></div>
-      <div class="журнал-решений" id="журнал-решений" hidden></div>
-      <canvas id="конвейер-холст" aria-hidden="true"></canvas>
-      <div class="агенты-ряд" id="агенты-сетка"></div>
-      <!-- Слои главной: «Память», «Душа» и «Список» — бывшие «Мозги», теперь живут поверх круга агентов -->
-      <section class="мозги" id="экран-мозги" aria-label="Мозги" hidden>
+  <aside class="панель память-панель" aria-label="Граф памяти">
+    <div class="память-шапка"><h2>Память</h2></div>
+    <div class="память-область">
+      <section class="мозги" id="экран-мозги" aria-label="Граф памяти">
         <canvas id="мозги-холст" aria-label="Граф мозгов: перетаскивайте мышью, колесо — приближение"></canvas>
       
-        <!-- Вкладка «Душа»: характер, ценности и настроение ИИ -->
-        <div class="душа" id="душа" hidden>
-          <div class="душа-сцена">
-            <canvas id="душа-холст" aria-label="Душа: светящееся ядро, вокруг — черты, ценности и границы"></canvas>
-            <div class="душа-подпись">
-              <div class="душа-имя" id="душа-имя">—</div>
-              <div class="душа-настроение" id="душа-настроение"></div>
-            </div>
-          </div>
-          <aside class="душа-панель" id="душа-панель" aria-label="Душа"></aside>
-        </div>
-      
         <div class="мозги-верх">
-          <div class="виды мозги-вкладки" id="мозги-вкладки" role="tablist" aria-label="Мозги">
-            <button type="button" role="tab" data-вкладка="граф" aria-selected="true">✺ Граф</button>
-            <button type="button" role="tab" data-вкладка="душа" aria-selected="false">♡ Душа</button>
-          </div>
           <div class="мозги-счёт"><span class="огонёк"></span><span id="мозги-счёт">—</span></div>
           <button class="кнопка второстепенная малая" id="мозги-обновить" type="button">Обновить</button>
         </div>
@@ -179,7 +133,6 @@
             <label class="ползунок"><span class="ползунок-имя"><svg class="зн" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>Вращение колец</span><output id="мозги-вращение-знач"></output>
               <input type="range" id="мозги-вращение" min="0" max="1" step="0.05"></label>
             <label class="флажок-строка переключатель"><svg class="зн" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V5h16v2M12 5v14M9 19h6"/></svg><span class="переключатель-текст">Названия точек при приближении</span><input type="checkbox" id="мозги-названия"><span class="бегунок" aria-hidden="true"></span></label>
-            <label class="флажок-строка переключатель"><svg class="зн" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9.5 16.5h5"/></svg><span class="переключатель-текст">Агенты на графе</span><input type="checkbox" id="мозги-агенты"><span class="бегунок" aria-hidden="true"></span></label>
             <label class="ползунок"><span class="ползунок-имя"><svg class="зн" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h3l2-5 3 10 3-10 2 5h5"/></svg>Пружины (сила)</span><output id="мозги-пружины-знач"></output>
               <input type="range" id="мозги-пружины" min="0.005" max="0.1" step="0.005"></label>
             <label class="ползунок"><span class="ползунок-имя"><svg class="зн" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l16-16M4 20v-6M4 20h6M20 4v6M20 4h-6"/></svg>Размер (круг и соты)</span><output id="мозги-размер-знач"></output>
@@ -414,109 +367,6 @@
 </section>
 
 <!-- Окно правки задачи (доска, неделя, цели) -->
-<!-- Схема кабинетов: кто кому подчиняется -->
-<div class="затемнение" id="окно-схемы" hidden>
-  <div class="окно схема-окно" role="dialog" aria-modal="true" aria-label="Схема кабинетов">
-    <div class="схема-шапка">
-      <h2>Кабинеты и подчинение</h2>
-      <div class="схема-вкладки" id="схема-вкладки" role="tablist"></div>
-      <button class="кнопка-значок" id="закрыть-схему" type="button" aria-label="Закрыть">
-        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
-      </button>
-    </div>
-    <div class="схема-тело" id="схема-тело"></div>
-  </div>
-</div>
-
-<!-- Агент: уровень, история решений, своя память, записки -->
-<div class="затемнение" id="окно-агента" hidden>
-  <div class="окно агент-окно" id="агент-окно-карточка" role="dialog" aria-modal="true" aria-labelledby="агент-имя-окна">
-    <div class="окно-шапка агент-шапка">
-      <span class="агент-шапка-пол" aria-hidden="true"></span><span class="агент-шапка-искры" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
-      <div class="агент-заголовок">
-        <div class="агент-круг большой" id="агент-круг-окна"></div>
-        <div>
-          <h2 id="агент-имя-окна">Агент</h2>
-          <div class="агент-что" id="агент-что-окна"></div>
-          <div class="агент-уровень" id="агент-уровень-окна"></div>
-        </div>
-      </div>
-      <button class="кнопка-значок" id="закрыть-агента" type="button" aria-label="Закрыть">
-        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
-      </button>
-    </div>
-    <div class="виды агент-вкладки" id="агент-вкладки" role="tablist">
-      <button type="button" role="tab" data-вкладка="история" aria-selected="true"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>История</span></button>
-      <button type="button" role="tab" data-вкладка="роль" aria-selected="false"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c.8-4 3.5-6 7-6s6.2 2 7 6"/></svg><span>Роль</span></button>
-      <button type="button" role="tab" data-вкладка="навыки" aria-selected="false"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg><span>Навыки</span></button>
-      <button type="button" role="tab" data-вкладка="улучшения" aria-selected="false"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l6-6 4 4 6-8"/><path d="M15 7h5v5"/></svg><span>Улучшения</span></button>
-      <button type="button" role="tab" data-вкладка="память" aria-selected="false"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg><span>Память</span></button>
-      <button type="button" role="tab" data-вкладка="записки" aria-selected="false"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v12l-5 4H5z"/><path d="M14 20v-4h5M8 9h8M8 13h4"/></svg><span>Записки</span></button>
-    </div>
-    <div class="окно-тело агент-тело" id="агент-тело"></div>
-  </div>
-</div>
-
-<!-- Поручения агентам: цепочки шагов, проверка, подтверждение, шаблоны -->
-<div class="затемнение" id="окно-поручений" hidden>
-  <div class="окно поручения-окно" role="dialog" aria-modal="true" aria-labelledby="заголовок-поручений">
-    <div class="окно-шапка">
-      <h2 id="заголовок-поручений">Поручения агентам</h2>
-      <button class="кнопка-значок" id="закрыть-поручения" type="button" aria-label="Закрыть">
-        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
-      </button>
-    </div>
-    <div class="поручения-разделы" id="поручения-разделы" role="tablist" aria-label="Раздел">
-      <button type="button" role="tab" data-раздел="работа" aria-selected="true">Работа</button>
-      <button type="button" role="tab" data-раздел="настройки" aria-selected="false">Настройки агентов</button>
-    </div>
-    <div class="виды поручения-вкладки" id="поручения-вкладки" role="tablist">
-      <button type="button" role="tab" data-раздел="работа" data-вкладка="список" aria-selected="true">Поручения</button>
-      <button type="button" role="tab" data-раздел="работа" data-вкладка="новое" aria-selected="false">Новое</button>
-      <button type="button" role="tab" data-раздел="работа" data-вкладка="шаблоны" aria-selected="false">Шаблоны</button>
-      <button type="button" role="tab" data-раздел="работа" data-вкладка="журнал" aria-selected="false">Журнал</button>
-      <button type="button" role="tab" data-раздел="настройки" data-вкладка="инструменты" aria-selected="false" hidden>Инструменты</button>
-      <button type="button" role="tab" data-раздел="настройки" data-вкладка="расход" aria-selected="false" hidden>Расход</button>
-      <button type="button" role="tab" data-раздел="настройки" data-вкладка="поиск" aria-selected="false" hidden>Поиск</button>
-      <button type="button" role="tab" data-раздел="настройки" data-вкладка="справочник" aria-selected="false" hidden>Справочник</button>
-    </div>
-    <div class="окно-тело" id="поручения-тело"></div>
-  </div>
-</div>
-
-<!-- Общая доска записок агентов -->
-<div class="затемнение" id="окно-обмена" hidden>
-  <div class="окно обмен-окно" role="dialog" aria-modal="true" aria-labelledby="заголовок-обмена">
-    <div class="окно-шапка">
-      <h2 id="заголовок-обмена">Обмен между агентами</h2>
-      <button class="кнопка-значок" id="закрыть-обмен" type="button" aria-label="Закрыть">
-        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
-      </button>
-    </div>
-    <div class="окно-тело" id="обмен-тело"></div>
-  </div>
-</div>
-
-<div class="затемнение" id="окно-доски" hidden>
-  <div class="окно узкое доска-окно" role="dialog" aria-modal="true" aria-labelledby="заголовок-доски">
-    <div class="окно-шапка">
-      <h2 id="заголовок-доски">Доска агентов</h2>
-      <button class="кнопка-значок" id="закрыть-доску" type="button" aria-label="Закрыть">
-        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
-      </button>
-    </div>
-    <div class="окно-тело">
-      <form class="доска-форма" id="доска-форма">
-        <select id="доска-кому" aria-label="Кому"></select>
-        <input id="доска-текст" type="text" maxlength="300" placeholder="Записка агенту…" aria-label="Текст записки">
-        <button class="кнопка главная малая" type="submit">Написать</button>
-      </form>
-      <ul class="записки" id="доска-список"></ul>
-      <button class="ссылка" id="доска-очистить" type="button">Очистить доску</button>
-    </div>
-  </div>
-</div>
-
 <div class="затемнение" id="окно-задачи" hidden>
   <form class="окно узкое" id="форма-задачи" role="dialog" aria-modal="true" aria-labelledby="заголовок-задачи">
     <div class="окно-шапка">
@@ -691,7 +541,7 @@
           <div class="флажок">
             <span class="текст-поля">
               <span class="поле-название" id="ии-память-название">Память ИИ</span>
-              <span class="пояснение">Запоминать факты о вас из разговоров</span>
+              <span class="пояснение">Использовать сохранённые факты в ответах</span>
             </span>
             <button class="тумблер" id="ии-память" type="button" role="switch" aria-checked="true" aria-labelledby="ии-память-название"></button>
           </div>
@@ -747,7 +597,6 @@
 </div>
 
 <script src="/static/app.js" charset="utf-8"></script>
-<script src="/static/today.js" charset="utf-8"></script>
 <script src="/static/clock.js" charset="utf-8"></script>
 <script src="/static/markdown.js" charset="utf-8"></script>
 <script src="/static/chat.js" charset="utf-8"></script>
@@ -755,20 +604,11 @@
 <script src="/static/deals.js" charset="utf-8"></script>
 <script src="/static/panel_fx.js"></script>
 <script src="/static/deals_fx.js"></script>
-<script src="/static/missions.js" charset="utf-8"></script>
 <script src="/static/brain.js" charset="utf-8"></script>
-<script src="/static/brain_list.js" charset="utf-8"></script>
-<script src="/static/soul.js" charset="utf-8"></script>
-<script src="/static/characters.js" charset="utf-8"></script>
-<script src="/static/characters_top.js" charset="utf-8"></script>
-<script src="/static/agents.js" charset="utf-8"></script>
-<script src="/static/agents_graph.js" charset="utf-8"></script>
 <script src="/static/gsm-stats.js" charset="utf-8"></script>
 <script src="/static/archive.js" charset="utf-8"></script>
 <script src="/static/work.js" charset="utf-8"></script>
 <script src="/static/disk.js" charset="utf-8"></script>
-<script src="/static/layers.js" charset="utf-8"></script>
-<script src="/static/center.js" charset="utf-8"></script>
 <script src="/static/ai-settings.js" charset="utf-8"></script>
 <script src="/static/memory_plus.js" charset="utf-8"></script>
 </body>
