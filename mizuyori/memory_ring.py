@@ -9,8 +9,8 @@
     {"ключ": "заметки", "префикс": "н", "имя": "Заметки", "значок": "✎", "цвет": "#f5c451",
      "счёт": "SELECT COUNT(*) FROM заметки", "список": "SELECT id, текст, создано FROM заметки ORDER BY id DESC LIMIT ?"},
     {"ключ": "задачи", "префикс": "з", "имя": "Задачи", "значок": "✓", "цвет": "#ff9b5a",
-     "счёт": "SELECT COUNT(*) FROM задачи WHERE готово = 0",
-     "список": "SELECT id, текст, создано FROM задачи WHERE готово = 0 ORDER BY id DESC LIMIT ?"},
+     "счёт": "SELECT COUNT(*) FROM задачи WHERE готово = 0 AND удалено IS NULL AND архив = 0",
+     "список": "SELECT id, текст, создано FROM задачи WHERE готово = 0 AND удалено IS NULL AND архив = 0 ORDER BY id DESC LIMIT ?"},
     {"ключ": "знания", "префикс": "е", "имя": "Знания", "значок": "◆", "цвет": "#b78cff",
      "счёт": "SELECT COUNT(*) FROM сущности",
      "список": "SELECT id, имя || CASE WHEN описание != '' THEN ' — ' || описание ELSE '' END AS текст, создано FROM сущности ORDER BY id DESC LIMIT ?"},
@@ -59,7 +59,7 @@ def граф(база, лимит: int = 40) -> dict:
             сущности += [dict(х) for х in с.execute(
                 f"SELECT id, имя, тип, статус, причина FROM сущности WHERE id IN ({','.join('?' * len(недостающие))})", недостающие)]
         задачи = [dict(х) for х in с.execute(
-            "SELECT id, текст, цель_id FROM задачи WHERE готово = 0 AND цель_id IS NOT NULL ORDER BY id DESC LIMIT ?", (лимит,))]
+            "SELECT id, текст, цель_id FROM задачи WHERE готово = 0 AND удалено IS NULL AND архив = 0 AND цель_id IS NOT NULL ORDER BY id DESC LIMIT ?", (лимит,))]
     return {"сущности": [{**х, "причина": _кратко(х["причина"], 120), "ключ": f"е{х['id']}"} for х in сущности],
             "отношения": отношения,
             "задачи": [{"id": х["id"], "ключ": f"з{х['id']}", "текст": _кратко(х["текст"], 100), "цель_id": х["цель_id"]} for х in задачи]}

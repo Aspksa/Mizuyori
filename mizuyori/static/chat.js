@@ -430,6 +430,7 @@
       сверитьНомер(false);
       кнопка.disabled = скрепка.disabled = false;
       файлВвод.value = "";
+      document.dispatchEvent(new CustomEvent("mizuyori:чат-готов"));
     }
   }
   скрепка.addEventListener("click", () => файлВвод.click());

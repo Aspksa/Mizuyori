@@ -147,6 +147,21 @@ class КольцоПамяти(unittest.TestCase):
             self.assertIsNone(memory_ring.раздел(б, "нет", 10))
             self.assertEqual(р["записи"][0]["ключ"], f'п{р["записи"][0]["id"]}')
 
+    def test_кольцо_задач_не_показывает_корзину_и_архив(self):
+        from mizuyori import memory_ring
+        with tempfile.TemporaryDirectory() as t:
+            б = База(Path(t) / "t.db"); б.подготовить()
+            б.добавить_задачу("Открытая задача")
+            архив = б.добавить_задачу("В архиве")["id"]
+            корзина = б.добавить_задачу("В корзине")["id"]
+            with б.соединение() as с:
+                с.execute("UPDATE задачи SET архив = 1 WHERE id = ?", (архив,))
+                с.execute("UPDATE задачи SET удалено = '2026-01-01' WHERE id = ?", (корзина,))
+            сводка = {р["ключ"]: р for р in memory_ring.сводка(б)}
+            self.assertEqual(сводка["задачи"]["число"], 1)
+            записи = memory_ring.раздел(б, "задачи")["записи"]
+            self.assertEqual([з["текст"] for з in записи], ["Открытая задача"])
+
     def test_граф_знаний(self):
         from mizuyori import memory_ring
         with tempfile.TemporaryDirectory() as t:

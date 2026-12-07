@@ -88,9 +88,49 @@
   </section>
 
   <aside class="панель память-панель" aria-label="Граф памяти">
-    <div class="память-шапка"><h2>Память</h2></div>
+    <div class="память-шапка">
+      <h2>Память</h2>
+      <div class="память-режим" role="group" aria-label="Вид карты памяти">
+        <button type="button" class="кнопка второстепенная малая" id="память-режим-круг" aria-pressed="true" aria-controls="память-круг">Круг</button>
+        <button type="button" class="кнопка второстепенная малая" id="память-режим-граф" aria-pressed="false" aria-controls="экран-мозги">Граф</button>
+      </div>
+    </div>
     <div class="память-область">
-      <section class="мозги" id="экран-мозги" aria-label="Граф памяти">
+      <section class="память-круг" id="память-круг" aria-label="Круг памяти">
+        <div class="орбита-поле" id="орбита-поле">
+          <svg id="орбита-рисунок" viewBox="0 0 440 440" aria-hidden="true">
+            <defs>
+              <radialGradient id="орбита-свечение">
+                <stop offset="0" stop-color="#57dcee" stop-opacity=".43"></stop>
+                <stop offset="1" stop-color="#57dcee" stop-opacity="0"></stop>
+              </radialGradient>
+            </defs>
+            <circle cx="220" cy="220" r="152" class="орбита-обод"></circle>
+            <circle cx="220" cy="220" r="145" class="орбита-штрих"></circle>
+            <g id="орбита-риски"></g>
+            <g id="орбита-нити"></g>
+            <g id="орбита-спутники"></g>
+            <circle cx="220" cy="220" r="80" fill="url(#орбита-свечение)"></circle>
+            <circle cx="220" cy="220" r="57" class="орбита-ядро-кольцо"></circle>
+            <circle cx="220" cy="220" r="40" class="орбита-ядро"></circle>
+            <path d="M206 226 L211 216 L218 220 L225 210 L234 224 M211 216 L214 231 L225 226 L225 210 M218 220 L225 226 L234 224"
+              class="орбита-кристалл"></path>
+            <circle cx="211" cy="216" r="2" fill="#b9f4ff"></circle>
+            <circle cx="225" cy="210" r="2.6" fill="#b9f4ff"></circle>
+            <circle cx="225" cy="226" r="2" fill="#b9f4ff"></circle>
+            <text x="220" y="249" class="орбита-имя">MIZUYORI</text>
+          </svg>
+          <div id="орбита-узлы" class="орбита-узлы"></div>
+        </div>
+        <div class="орбита-детали" aria-live="polite">
+          <div class="орбита-детали-шапка"><h3 id="орбита-раздел">Записи на карте</h3>
+            <button type="button" class="кнопка второстепенная малая" id="орбита-обновить">Обновить</button>
+          </div>
+          <p id="орбита-статус">Загружаю карту…</p>
+          <ul id="орбита-записи" hidden></ul>
+        </div>
+      </section>
+      <section class="мозги" id="экран-мозги" aria-label="Граф памяти" hidden>
         <canvas id="мозги-холст" aria-label="Граф мозгов: перетаскивайте мышью, колесо — приближение"></canvas>
       
         <div class="мозги-верх">
@@ -605,6 +645,7 @@
 <script src="/static/panel_fx.js"></script>
 <script src="/static/deals_fx.js"></script>
 <script src="/static/brain.js" charset="utf-8"></script>
+<script src="/static/memory-orbit.js" charset="utf-8"></script>
 <script src="/static/gsm-stats.js" charset="utf-8"></script>
 <script src="/static/archive.js" charset="utf-8"></script>
 <script src="/static/work.js" charset="utf-8"></script>

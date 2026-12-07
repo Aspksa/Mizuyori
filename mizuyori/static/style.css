@@ -3325,3 +3325,46 @@ main.главная { grid-template-columns: minmax(28rem, min(56rem, 40vw)) min
 @media (max-width: 62rem) {
   .память-область { min-height: 430px; }
 }
+
+/* Круг памяти: ядро, цветные орбиты данных и реальная активность чата. */
+.память-шапка { display: flex; justify-content: space-between; align-items: center; gap: .75rem; }
+.память-режим { display: flex; gap: .35rem; }
+.память-режим [aria-pressed="true"] { border-color: #52bcca; color: #b7f4fb; background: #102a36; }
+.память-область > .мозги[hidden], .память-круг[hidden] { display: none; }
+.память-круг { display: grid; align-content: start; justify-items: center; min-width: 0; padding: 0 .75rem .85rem;
+  color: #e6f4f9; background: radial-gradient(ellipse at 50% 35%, #0c202a 0%, #080f19 52%, #07101a 100%); border-radius: 0 0 12px 12px; }
+.орбита-поле { width: min(100%, 475px); aspect-ratio: 1; position: relative; }
+.орбита-поле svg, .орбита-узлы { position: absolute; inset: 0; width: 100%; height: 100%; }
+.орбита-узлы { pointer-events: none; }
+.орбита-обод, .орбита-штрих, .орбита-риска, .орбита-нить, .орбита-ядро-кольцо, .орбита-кристалл { fill: none; }
+.орбита-обод { stroke: #214552; stroke-width: 1; }
+.орбита-штрих { stroke: #325f70; stroke-dasharray: 1 5; }
+.орбита-риска { stroke: #315564; stroke-width: .8; }
+.орбита-риска.крупная { stroke: #57939f; }
+.орбита-нить { stroke: var(--узел-цвет); stroke-opacity: .3; stroke-width: 1.5; }
+.орбита-нить.выбрана { stroke-opacity: .95; stroke-width: 2; }
+.орбита-ядро-кольцо { stroke: #62c6d6; stroke-opacity: .56; stroke-dasharray: 2 6; }
+.орбита-ядро { fill: #0a1926; stroke: #60d4e5; stroke-width: 1.6; }
+.орбита-кристалл { stroke: #82e0eb; stroke-width: 1; }
+.орбита-имя { fill: #b8e4ef; font: 700 8px ui-monospace, monospace; text-anchor: middle; letter-spacing: 1.2px; }
+.орбита-узел { pointer-events: auto; position: absolute; transform: translate(-50%, -22px); appearance: none; border: 0;
+  background: transparent; padding: 0; color: inherit; display: grid; justify-items: center; grid-template-rows: 44px auto auto;
+  width: 77px; cursor: pointer; }
+.орбита-значок { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%;
+  border: 1px solid var(--узел-цвет); color: var(--узел-цвет); background: #0a1724; font-size: 19px; }
+.орбита-узел:is(:hover, :focus-visible, [aria-pressed="true"]) .орбита-значок { box-shadow: 0 0 20px -5px var(--узел-цвет); outline: 1px solid var(--узел-цвет); }
+.орбита-узел:focus-visible { outline: 2px solid #eefaff; border-radius: .5rem; }
+.орбита-метка { font-size: 12px; font-weight: 650; margin-top: 3px; }
+.орбита-число { color: #b7cbd7; font: 11px ui-monospace, monospace; }
+.орбита-детали { width: min(100%, 30rem); border-top: 1px solid #234452; padding-top: .5rem; }
+.орбита-детали-шапка { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem; }
+.орбита-детали h3 { margin: 0; font-size: 1rem; }
+.орбита-детали p, .орбита-детали li { font-size: .88rem; margin: .35rem 0; overflow-wrap: anywhere; }
+.орбита-детали p { color: #becfd9; }
+.орбита-детали ul { max-height: 15rem; overflow: auto; margin: 0; padding: 0 0 0 1.15rem; }
+.обмен-чат .орбита-нить-чата { stroke-opacity: 1; stroke-width: 3; stroke-dasharray: 8 7; animation: орбита-сигнал .7s linear infinite; }
+.обмен-чат .орбита-ядро { stroke: #d3fbff; }
+@keyframes орбита-сигнал { to { stroke-dashoffset: 30; } }
+@media (prefers-reduced-motion: reduce) { .обмен-чат .орбита-нить-чата { animation: none; } }
+.орбита-спутник path { fill: none; stroke: var(--узел-цвет); stroke-opacity: .3; stroke-width: 1; }
+.орбита-спутник circle { fill: var(--узел-цвет); stroke: #e6f4f9; stroke-width: .5; }

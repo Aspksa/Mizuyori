@@ -1574,14 +1574,16 @@
     }
   }
 
-  document.addEventListener("mizuyori:экран", (событие) => {
-    активен = событие.detail === "главная";
+  function показатьГраф() {
+    активен = document.body.dataset.экран === "главная" && !$("экран-мозги").hidden;
     if (!активен) { подсказка.hidden = true; return; }
     подогнатьХолст();
     if (!загружено) загрузить(true);
     else if (Date.now() - последняяЗагрузка > 3000) загрузить();
     запустить();
-  });
+  }
+  document.addEventListener("mizuyori:экран", показатьГраф);
+  document.addEventListener("mizuyori:визуализация", показатьГраф);
   // Данные на главной поменялись — при следующем входе мозги перечитаются
   document.addEventListener("mizuyori:задачи", () => (последняяЗагрузка = 0));
 
